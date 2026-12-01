@@ -8,11 +8,12 @@ import { AuthService } from '../../core/services/auth.service';
 import { mensagemDeErro } from '../../core/util/erros';
 import { IMAGEM_EXTENSOES, IMAGEM_MAX_BYTES, urlValida, validarArquivo } from '../../core/util/validacoes';
 import { SeletorGeneros } from '../../shared/components/seletor-generos';
+import { Icone } from '../../shared/components/icone';
 
 /** Edição de uma música publicada (só o dono). O arquivo de áudio não muda: para isso, publique outra música. */
 @Component({
   selector: 'app-post-editar-page',
-  imports: [FormsModule, RouterLink, SeletorGeneros],
+  imports: [FormsModule, RouterLink, SeletorGeneros, Icone],
   templateUrl: './post-editar-page.html',
   styleUrl: './post-editar-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

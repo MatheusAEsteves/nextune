@@ -6,6 +6,15 @@
       @if (!permitido()) {
         <p class="vazio">Só o artista que publicou esta música pode editá-la.</p>
       } @else {
+        <p class="subtitulo">O áudio não pode ser trocado; para outro trecho, publique uma nova música.</p>
+        <div class="grade">
+        <!-- capa grande: clicar troca a imagem -->
+        <label class="capa" for="capa" title="Trocar capa">
+          <img [src]="previaCapa() ?? api.midiaUrl(p.capa)" alt="Capa" />
+          <span class="trocar"><app-icone nome="editar" [tamanho]="26" /> Trocar capa</span>
+          <input id="capa" type="file" hidden accept="image/jpeg,image/png,image/webp" (change)="escolherCapa($event)" />
+        </label>
+
         <form class="cartao-ui form" (ngSubmit)="salvar()">
           <div class="campo">
             <label for="titulo">Título</label>
@@ -30,14 +39,7 @@
             @if (erroCampos()['generoIds']) { <span class="erro">{{ erroCampos()['generoIds'] }}</span> }
           </div>
 
-          <div class="campo">
-            <label for="capa">Trocar capa (opcional)</label>
-            <div class="capas">
-              <img [src]="previaCapa() ?? api.midiaUrl(p.capa)" alt="Capa" />
-              <input id="capa" type="file" accept="image/jpeg,image/png,image/webp" (change)="escolherCapa($event)" />
-            </div>
-            @if (erroCampos()['capa']) { <span class="erro">{{ erroCampos()['capa'] }}</span> }
-          </div>
+          @if (erroCampos()['capa']) { <span class="erro">{{ erroCampos()['capa'] }}</span> }
 
           @if (erroGeral()) { <p class="erro" role="alert">{{ erroGeral() }}</p> }
 
@@ -48,6 +50,7 @@
             <a class="btn btn-secundario btn-pequeno" [routerLink]="['/post', p.id]">Cancelar</a>
           </div>
         </form>
+        </div>
       }
     } @else if (erroGeral()) {
       <p class="vazio aviso-erro">{{ erroGeral() }}</p>

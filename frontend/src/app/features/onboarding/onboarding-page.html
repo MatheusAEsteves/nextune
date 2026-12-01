@@ -1,6 +1,11 @@
 <main class="pagina">
   <section class="painel">
-    <h1>O que você curte?</h1>
+    <div class="marca">
+      <span class="marca-icone"><app-icone nome="musica" [tamanho]="20" /></span>
+      <span>Nextune</span>
+    </div>
+
+    <h1>O que você <span class="gradiente-texto">curte ouvir?</span></h1>
     <p class="sub">
       Escolha pelo menos {{ minimo }} gêneros. Vamos mostrar músicas parecidas, e também algumas surpresas.
     </p>
@@ -8,23 +13,26 @@
     @if (carregando()) {
       <p class="sub">Carregando gêneros...</p>
     } @else {
-      <div class="chips">
+      <div class="blocos">
         @for (g of generos(); track g.id) {
-          <button type="button" class="chip" [class.ativo]="escolhidos().includes(g.id)"
+          <button type="button" class="bloco" [class.ativo]="escolhidos().includes(g.id)"
                   [attr.aria-pressed]="escolhidos().includes(g.id)" (click)="alternar(g.id)">
-            {{ g.nome }}
+            <span class="nome">{{ g.nome }}</span>
+            <span class="check" aria-hidden="true">✓</span>
+            <span class="disco" aria-hidden="true"></span>
           </button>
         }
       </div>
     }
 
     @if (erro()) { <p class="erro" role="alert">{{ erro() }}</p> }
-
-    <div class="rodape">
-      <span class="contador">{{ escolhidos().length }} selecionado(s)</span>
-      <button class="btn btn-primario" type="button" [disabled]="!podeContinuar() || enviando()" (click)="continuar()">
-        {{ enviando() ? 'Salvando...' : 'Continuar' }}
-      </button>
-    </div>
   </section>
+
+  <!-- barra fixa embaixo com o contador e o botão -->
+  <div class="rodape">
+    <span class="contador"><strong>{{ escolhidos().length }}</strong> {{ escolhidos().length === 1 ? 'gênero escolhido' : 'gêneros escolhidos' }}</span>
+    <button class="btn btn-primario" type="button" [disabled]="!podeContinuar() || enviando()" (click)="continuar()">
+      {{ enviando() ? 'Salvando...' : 'Continuar' }}
+    </button>
+  </div>
 </main>

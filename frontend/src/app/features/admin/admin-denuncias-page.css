@@ -1,6 +1,10 @@
 .filtros { margin-bottom: 1.25rem; }
 .denuncias { display: grid; gap: 1rem; }
-.denuncia { display: grid; gap: .75rem; }
+.denuncia { display: grid; gap: .75rem; border-left: 4px solid var(--status, var(--borda)); animation: entrar .2s ease-out; }
+.denuncia:has([data-status='PENDENTE']) { --status: #ffd36e; }
+.denuncia:has([data-status='ANALISADA']) { --status: #6ed3ff; }
+.denuncia:has([data-status='RESOLVIDA']) { --status: #6ee7a0; }
+.topo strong { font-size: 1.05rem; }
 .topo { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .descricao { margin: 0; color: #d6d6de; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
 .meta { display: flex; gap: 1rem; flex-wrap: wrap; color: var(--muted); font-size: .85rem; }

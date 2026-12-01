@@ -4,9 +4,11 @@ import { firstValueFrom } from 'rxjs';
 import { Genero, Preferencia } from '../../core/models/api.models';
 import { ApiService } from '../../core/services/api.service';
 import { mensagemDeErro } from '../../core/util/erros';
+import { Icone } from '../../shared/components/icone';
 
 @Component({
   selector: 'app-onboarding-page',
+  imports: [Icone],
   templateUrl: './onboarding-page.html',
   styleUrl: './onboarding-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
