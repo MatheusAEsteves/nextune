@@ -5,18 +5,27 @@
        (pause)="tocando.set(false)"></audio>
 
 <div class="pagina" [class.com-gaveta]="!!comentariosDe()">
+  <header class="topo"><span class="aba ativa">Para você</span></header>
   <div class="feed" role="feed" aria-label="Feed de músicas">
     @for (post of posts(); track post.id; let i = $index) {
       @let curtido = !!curtidos()[post.id];
       @let salvo = !!salvos()[post.id];
 
-      <section class="item" #card [attr.data-indice]="i" [attr.aria-label]="post.titulo">
-        <article class="cartao" (click)="aoClicarCartao(i)">
-          <img class="capa" [src]="api.midiaUrl(post.capa)" [alt]="'Capa de ' + post.titulo" draggable="false" />
+      @let ativo = i === indiceAtivo();
+      <section class="item" #card [attr.data-indice]="i" [attr.aria-label]="post.titulo" [class.ativo]="ativo">
+        <!-- capa desfocada atrás do card (ambiente) -->
+        <img class="fundo" [src]="api.midiaUrl(post.capa)" alt="" aria-hidden="true" />
+
+        <article class="cartao" (click)="aoClicarCartao(i)" (dblclick)="curtirDuploClique(post)">
+          <img class="capa-fundo" [src]="api.midiaUrl(post.capa)" alt="" aria-hidden="true" draggable="false" />
+          <img class="capa" [class.tocando]="ativo && tocando()" [src]="api.midiaUrl(post.capa)" [alt]="'Capa de ' + post.titulo" draggable="false" />
           <div class="degrade"></div>
 
-          @if (i === indiceAtivo() && !tocando()) {
-            <div class="pausado"><app-icone nome="play" [tamanho]="64" /></div>
+          @if (ativo && !tocando()) {
+            <div class="pausado"><span><app-icone nome="play" [tamanho]="44" /></span></div>
+          }
+          @if (coracaoEm() === post.id) {
+            <div class="explosao" aria-hidden="true"><app-icone nome="coracao" [tamanho]="120" [preenchido]="true" /></div>
           }
 
           <div class="info">
@@ -26,10 +35,13 @@
               </a>
               <button type="button" class="seguir" [class.ativo]="estaSeguindo(post)"
                       (click)="alternarSeguir($event, post)">
-                {{ estaSeguindo(post) ? 'Seguindo' : 'Seguir' }}
+                {{ estaSeguindo(post) ? 'Seguindo' : '+ Seguir' }}
               </button>
             </div>
-            <h2 class="titulo">{{ post.titulo }}</h2>
+            <h2 class="titulo">
+              @if (ativo && tocando()) { <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> }
+              {{ post.titulo }}
+            </h2>
             @if (post.descricao) { <p class="descricao">{{ post.descricao }}</p> }
             <div class="generos">
               @for (g of post.generos; track g.id) { <span>{{ g.nome }}</span> }
@@ -72,6 +84,11 @@
             <span class="bolha"><app-icone nome="bandeira" /></span>
             <span>Denunciar</span>
           </button>
+          <!-- disco girando com a capa (estilo TikTok) -->
+          <a class="disco" [class.girando]="ativo && tocando()" [routerLink]="['/post', post.id]"
+             aria-label="Abrir página da música" title="Abrir página da música">
+            <img [src]="api.midiaUrl(post.capa)" alt="" />
+          </a>
         </div>
       </section>
     }
