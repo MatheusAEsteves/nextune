@@ -58,4 +58,49 @@ public interface PostRepository extends JpaRepository<PostModel, UUID> {
     List<PostModel> findAleatorios(@Param("usuarioId") UUID usuarioId,
                                    @Param("excluidos") Collection<UUID> excluidos,
                                    @Param("limite") int limite);
+
+    // ---------- abas do feed: mostram também músicas já vistas, mas nunca as do próprio usuário ----------
+
+    /** Em alta: mais curtidas primeiro; no empate, a mais nova. */
+    @Query(value = """
+        SELECT p.*
+        FROM post p
+        LEFT JOIN interacao i ON i.post_id = p.id AND i.curtido = TRUE
+        WHERE p.id NOT IN (:excluidos)
+          AND p.artista_id NOT IN (
+              SELECT a.id FROM artista a WHERE a.usuario_id = :usuarioId)
+        GROUP BY p.id
+        ORDER BY COUNT(i.post_id) DESC, p.data_publicacao DESC
+        LIMIT :limite
+        """, nativeQuery = true)
+    List<PostModel> findEmAlta(@Param("usuarioId") UUID usuarioId,
+                               @Param("excluidos") Collection<UUID> excluidos,
+                               @Param("limite") int limite);
+
+    /** Recentes: as últimas músicas publicadas. */
+    @Query(value = """
+        SELECT p.*
+        FROM post p
+        WHERE p.id NOT IN (:excluidos)
+          AND p.artista_id NOT IN (
+              SELECT a.id FROM artista a WHERE a.usuario_id = :usuarioId)
+        ORDER BY p.data_publicacao DESC
+        LIMIT :limite
+        """, nativeQuery = true)
+    List<PostModel> findRecentes(@Param("usuarioId") UUID usuarioId,
+                                 @Param("excluidos") Collection<UUID> excluidos,
+                                 @Param("limite") int limite);
+
+    /** Inscrições: músicas dos artistas que o usuário segue, das mais novas para as mais antigas. */
+    @Query(value = """
+        SELECT p.*
+        FROM post p
+        JOIN seguidor s ON s.artista_id = p.artista_id AND s.usuario_id = :usuarioId
+        WHERE p.id NOT IN (:excluidos)
+        ORDER BY p.data_publicacao DESC
+        LIMIT :limite
+        """, nativeQuery = true)
+    List<PostModel> findDeArtistasSeguidos(@Param("usuarioId") UUID usuarioId,
+                                           @Param("excluidos") Collection<UUID> excluidos,
+                                           @Param("limite") int limite);
 }

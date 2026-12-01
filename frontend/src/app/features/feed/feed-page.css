@@ -18,9 +18,15 @@
 .item.ativo .fundo { opacity: .35; }
 
 /* rótulo "Para você" no topo, como no TikTok */
-.topo { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; justify-content: center; padding: 1rem; pointer-events: none; }
-.aba { font-weight: 800; font-size: 1.05rem; color: var(--muted); padding-bottom: .35rem; }
-.aba.ativa { color: var(--texto); border-bottom: 3px solid; border-image: var(--gradiente) 1; }
+.topo { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; justify-content: center; gap: 1.5rem; padding: 1rem; pointer-events: none; }
+.aba {
+  pointer-events: auto; font-weight: 700; font-size: 1rem; color: rgba(255, 255, 255, .6); padding-bottom: .35rem;
+  border-bottom: 3px solid transparent; text-shadow: 0 1px 8px rgba(0, 0, 0, .5); transition: color .15s;
+}
+.aba:hover { color: var(--texto); }
+.aba.ativa { color: var(--texto); font-weight: 800; border-image: var(--gradiente) 1; }
+.pagina.com-gaveta .topo { right: 380px; }
+@media (max-width: 600px) { .topo { gap: .9rem; } .aba { font-size: .9rem; } }
 
 .cartao {
   position: relative; isolation: isolate; overflow: hidden; cursor: pointer;

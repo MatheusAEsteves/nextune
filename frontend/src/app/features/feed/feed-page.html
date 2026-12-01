@@ -5,7 +5,12 @@
        (pause)="tocando.set(false)"></audio>
 
 <div class="pagina" [class.com-gaveta]="!!comentariosDe()">
-  <header class="topo"><span class="aba ativa">Para você</span></header>
+  <nav class="topo" role="tablist" aria-label="Abas da tela inicial">
+    @for (a of abas; track a.valor) {
+      <button type="button" role="tab" class="aba" [class.ativa]="aba() === a.valor"
+              [attr.aria-selected]="aba() === a.valor" (click)="trocarAba(a.valor)">{{ a.rotulo }}</button>
+    }
+  </nav>
   <div class="feed" role="feed" aria-label="Feed de músicas">
     @for (post of posts(); track post.id; let i = $index) {
       @let curtido = !!curtidos()[post.id];
@@ -98,8 +103,16 @@
     } @else if (fim()) {
       <section class="item">
         <div class="estado">
-          <strong>{{ posts().length === 0 ? 'Ainda não há músicas por aqui' : 'Você ouviu tudo por agora' }}</strong>
-          <span>Volte mais tarde: novos artistas publicam o tempo todo.</span>
+          @if (posts().length === 0 && aba() === 'inscricoes') {
+            <strong>Nenhuma música de quem você segue</strong>
+            <span>Toque em "+ Seguir" nos artistas que você curtir para ver as músicas deles aqui.</span>
+          } @else if (posts().length === 0) {
+            <strong>Ainda não há músicas por aqui</strong>
+            <span>{{ aba() === 'para-voce' ? 'Você já ouviu tudo o que combina com você. Que tal explorar "Em alta" ou "Recentes"?' : 'Volte mais tarde: novos artistas publicam o tempo todo.' }}</span>
+          } @else {
+            <strong>Você chegou ao fim</strong>
+            <span>{{ aba() === 'para-voce' ? 'Volte mais tarde: novos artistas publicam o tempo todo.' : 'Não há mais músicas nesta aba por enquanto.' }}</span>
+          }
         </div>
       </section>
     }
