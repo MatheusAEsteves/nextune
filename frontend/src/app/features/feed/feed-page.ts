@@ -5,7 +5,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { InteracaoRequest, Post, Seguidores } from '../../core/models/api.models';
-import { ApiService } from '../../core/services/api.service';
+import { AbaFeed, ApiService } from '../../core/services/api.service';
 import { mensagemDeErro } from '../../core/util/erros';
 import { ComentariosPainel } from '../../shared/components/comentarios-painel';
 import { DenunciaDialogo } from '../../shared/components/denuncia-dialogo';
@@ -50,6 +50,18 @@ export class FeedPage implements OnInit, OnDestroy {
   protected readonly denunciando = signal<Post | null>(null);
   protected readonly coracaoEm = signal<string | null>(null); // post que está mostrando o coração do duplo clique
 
+  // abas da tela inicial
+  protected readonly abas: { valor: AbaFeed; rotulo: string }[] = [
+    { valor: 'para-voce', rotulo: 'Para você' },
+    { valor: 'em-alta', rotulo: 'Em alta' },
+    { valor: 'inscricoes', rotulo: 'Inscrições' },
+    { valor: 'recentes', rotulo: 'Recentes' },
+  ];
+  protected readonly aba = signal<AbaFeed>('para-voce');
+  /** Nas abas que mostram músicas já vistas, guarda quem já estava curtido ao abrir (para o contador não somar 2x). */
+  private readonly curtidosNaCarga = signal<Record<string, boolean>>({});
+  private readonly estadoCarregado = new Set<string>();
+
   private readonly observador: IntersectionObserver;
   private idAtivo: string | null = null;
   private maxOuvido = 0; // maior posição (s) alcançada no card atual
@@ -91,8 +103,11 @@ export class FeedPage implements OnInit, OnDestroy {
     this.carregando.set(true);
     this.erro.set(null);
     try {
-      const excluir = this.posts().slice(-JANELA_EXCLUIR).map((p) => p.id);
-      const novos = await firstValueFrom(this.api.feed(POR_LOTE, excluir));
+      // No "Para você" a API já esconde o que foi visto; nas outras abas mandamos tudo o que já está na tela.
+      const aba = this.aba();
+      const excluir = (aba === 'para-voce' ? this.posts().slice(-JANELA_EXCLUIR) : this.posts()).map((p) => p.id);
+      const novos = await firstValueFrom(this.api.feed(POR_LOTE, excluir, aba));
+      if (aba !== this.aba()) return; // trocou de aba enquanto carregava
       const existentes = new Set(this.posts().map((p) => p.id));
       const unicos = novos.filter((p) => !existentes.has(p.id));
       if (unicos.length === 0) this.fim.set(true);
@@ -101,6 +116,37 @@ export class FeedPage implements OnInit, OnDestroy {
       this.erro.set(mensagemDeErro(e).geral);
     } finally {
       this.carregando.set(false);
+    }
+  }
+
+  /** Troca a aba da tela inicial: para a música atual e recomeça a fila. */
+  protected trocarAba(aba: AbaFeed): void {
+    if (aba === this.aba()) return;
+    this.encerrarAtual();
+    this.audioRef().nativeElement.pause();
+    this.idAtivo = null;
+    this.aba.set(aba);
+    this.posts.set([]);
+    this.indiceAtivo.set(0);
+    this.progresso.set(0);
+    this.fim.set(false);
+    this.erro.set(null);
+    this.comentariosDe.set(null);
+    this.carregando.set(false);
+    void this.carregarMais();
+  }
+
+  /** Nas abas de navegação a música pode já ter sido curtida/salva: busca o estado real uma vez. */
+  private async carregarEstado(post: Post): Promise<void> {
+    if (this.aba() === 'para-voce' || this.estadoCarregado.has(post.id)) return;
+    this.estadoCarregado.add(post.id);
+    try {
+      const estado = await firstValueFrom(this.api.interagir({ postId: post.id }));
+      this.curtidosNaCarga.update((m) => ({ ...m, [post.id]: estado.curtido }));
+      this.curtidos.update((m) => ({ ...m, [post.id]: estado.curtido }));
+      this.salvos.update((m) => ({ ...m, [post.id]: estado.salvo }));
+    } catch {
+      this.estadoCarregado.delete(post.id);
     }
   }
 
@@ -117,6 +163,7 @@ export class FeedPage implements OnInit, OnDestroy {
     this.tocar(post);
     this.prepararProximo(indice + 1);
     void this.carregarSeguidores(post);
+    void this.carregarEstado(post);
 
     if (indice >= this.posts().length - CARREGAR_QUANDO_FALTAREM) void this.carregarMais();
   }
@@ -205,7 +252,7 @@ export class FeedPage implements OnInit, OnDestroy {
   // ---------- curtir, salvar, seguir ----------
 
   protected totalCurtidas(post: Post): number {
-    return post.totalCurtidas + (this.curtidos()[post.id] ? 1 : 0);
+    return post.totalCurtidas + (this.curtidos()[post.id] ? 1 : 0) - (this.curtidosNaCarga()[post.id] ? 1 : 0);
   }
 
   protected alternarCurtida(post: Post): void {

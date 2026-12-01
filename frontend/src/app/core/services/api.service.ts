@@ -7,6 +7,9 @@ import {
 } from '../models/api.models';
 
 /** Chamadas à API do Nextune. Autenticação e headers ficam por conta do authInterceptor. */
+/** Abas da tela inicial (parâmetro ?aba= do GET /feed). */
+export type AbaFeed = 'para-voce' | 'em-alta' | 'inscricoes' | 'recentes';
+
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private readonly http = inject(HttpClient);
@@ -115,8 +118,8 @@ export class ApiService {
   }
 
   // ----- feed e interações -----
-  feed(limite: number, excluir: string[]) {
-    let params = new HttpParams().set('limite', limite);
+  feed(limite: number, excluir: string[], aba: AbaFeed = 'para-voce') {
+    let params = new HttpParams().set('aba', aba).set('limite', limite);
     if (excluir.length > 0) params = params.set('excluir', excluir.join(','));
     return this.http.get<Post[]>(`${this.base}/feed`, { params });
   }

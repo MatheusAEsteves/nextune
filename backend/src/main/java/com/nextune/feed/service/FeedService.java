@@ -4,8 +4,10 @@ import com.nextune.post.dto.PostResponse;
 import com.nextune.post.entity.PostModel;
 import com.nextune.post.mapper.PostMapper;
 import com.nextune.post.repository.PostRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -39,13 +41,8 @@ public class FeedService {
      */
     @Transactional(readOnly = true)
     public List<PostResponse> montar(UUID usuarioId, int limite, Collection<UUID> excluir) {
-        int quantidade = Math.min(Math.max(limite, 1), LIMITE_MAXIMO);
-
-        Set<UUID> excluidos = new LinkedHashSet<>();
-        excluidos.add(UUID_NULO);
-        if (excluir != null) {
-            excluir.stream().filter(Objects::nonNull).limit(MAX_EXCLUIDOS).forEach(excluidos::add);
-        }
+        int quantidade = quantidade(limite);
+        Set<UUID> excluidos = excluidos(excluir);
 
         List<PostModel> posts = new ArrayList<>(postRepository.findRecomendados(usuarioId, excluidos, quantidade));
         if (posts.size() < quantidade) {
@@ -53,5 +50,36 @@ public class FeedService {
             posts.addAll(postRepository.findAleatorios(usuarioId, excluidos, quantidade - posts.size()));
         }
         return postMapper.toResponseList(posts);
+    }
+
+    /**
+     * Abas de navegação da tela inicial ("em-alta", "inscricoes", "recentes"). Diferente do "Para você",
+     * mostram também músicas que o usuário já viu (mas não as dele mesmo). "excluir" = ids que o front já carregou (paginação).
+     */
+    @Transactional(readOnly = true)
+    public List<PostResponse> montarAba(String aba, UUID usuarioId, int limite, Collection<UUID> excluir) {
+        int quantidade = quantidade(limite);
+        Set<UUID> excluidos = excluidos(excluir);
+        List<PostModel> posts = switch (aba) {
+            case "em-alta" -> postRepository.findEmAlta(usuarioId, excluidos, quantidade);
+            case "inscricoes" -> postRepository.findDeArtistasSeguidos(usuarioId, excluidos, quantidade);
+            case "recentes" -> postRepository.findRecentes(usuarioId, excluidos, quantidade);
+            default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Aba inválida: " + aba);
+        };
+        return postMapper.toResponseList(posts);
+    }
+
+    private int quantidade(int limite) {
+        return Math.min(Math.max(limite, 1), LIMITE_MAXIMO);
+    }
+
+    /** Sempre devolve ao menos o UUID nulo (NOT IN () vazio é erro de SQL). */
+    private Set<UUID> excluidos(Collection<UUID> excluir) {
+        Set<UUID> excluidos = new LinkedHashSet<>();
+        excluidos.add(UUID_NULO);
+        if (excluir != null) {
+            excluir.stream().filter(Objects::nonNull).limit(MAX_EXCLUIDOS).forEach(excluidos::add);
+        }
+        return excluidos;
     }
 }

@@ -22,12 +22,17 @@ public class FeedController {
     }
 
     /**
-     * Próximos cards do swipe. Já exclui posts com os quais o usuário interagiu e os próprios posts.
-     * Envie em "excluir" os ids que o front já tem na tela/fila (ex.: ?excluir=id1,id2) para não repetir cards.
+     * Próximos cards da tela inicial. Envie em "excluir" os ids que o front já tem na tela/fila
+     * (ex.: ?excluir=id1,id2) para não repetir cards.
+     * "aba": para-voce (padrão: recomendação, sem músicas já vistas nem as próprias), em-alta, inscricoes ou recentes.
      */
     @GetMapping("/feed")
-    public List<PostResponse> feed(@RequestParam(defaultValue = "10") int limite,
+    public List<PostResponse> feed(@RequestParam(defaultValue = "para-voce") String aba,
+                                   @RequestParam(defaultValue = "10") int limite,
                                    @RequestParam(required = false) List<UUID> excluir) {
-        return feedService.montar(usuarioLogado.id(), limite, excluir);
+        if ("para-voce".equals(aba)) {
+            return feedService.montar(usuarioLogado.id(), limite, excluir);
+        }
+        return feedService.montarAba(aba, usuarioLogado.id(), limite, excluir);
     }
 }
