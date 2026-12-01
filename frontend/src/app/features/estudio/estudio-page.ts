@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -9,12 +9,13 @@ import { mensagemDeErro } from '../../core/util/erros';
 import { ListaPaginada } from '../../core/util/lista-paginada';
 import { urlValida } from '../../core/util/validacoes';
 import { Icone } from '../../shared/components/icone';
-import { PostGrade } from '../../shared/components/post-grade';
+import { PostLista } from '../../shared/components/post-lista';
+import { NgTemplateOutlet } from '@angular/common';
 
 /** Quem ainda não é artista vê o formulário de ativação; quem já é edita o perfil e vê as próprias músicas. */
 @Component({
   selector: 'app-estudio-page',
-  imports: [FormsModule, RouterLink, Icone, PostGrade],
+  imports: [FormsModule, RouterLink, Icone, PostLista, NgTemplateOutlet],
   templateUrl: './estudio-page.html',
   styleUrl: './estudio-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,6 +33,7 @@ export class EstudioPage {
   protected readonly erroGeral = signal<string | null>(null);
   protected readonly erroCampos = signal<Record<string, string>>({});
   protected readonly posts = new ListaPaginada<Post>((p) => this.api.meusPosts(p));
+  protected readonly totalCurtidas = computed(() => this.posts.itens().reduce((soma, p) => soma + p.totalCurtidas, 0));
 
   private postsIniciados = false;
 

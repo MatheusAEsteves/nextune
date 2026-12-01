@@ -108,3 +108,30 @@ a { color: inherit; }
 .chip:hover { border-color: var(--muted); }
 .chip:active { transform: scale(.96); }
 .chip.ativo { background: var(--gradiente); border-color: transparent; color: #fff; }
+
+/* ---------- cabeçalho estilo Spotify (biblioteca, artista, estúdio) ---------- */
+.hero {
+  display: flex; align-items: flex-end; gap: 1.75rem; padding: 3rem 2rem 1.75rem;
+  background: linear-gradient(180deg, var(--hero-cor, #7a1f35) 0%, rgba(17, 17, 23, 0) 100%);
+  animation: entrar .25s ease-out;
+}
+.hero-capa {
+  display: grid; place-items: center; flex: none; width: 200px; height: 200px; border-radius: 10px; overflow: hidden;
+  background: var(--gradiente); color: #fff; box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+}
+.hero-capa.redonda { border-radius: 50%; }
+.hero-capa img { width: 100%; height: 100%; object-fit: cover; }
+.hero-textos { display: grid; gap: .5rem; min-width: 0; }
+.hero-rotulo { font-size: .8rem; font-weight: 700; letter-spacing: .04em; }
+.hero h1 { margin: 0; font-size: clamp(2.4rem, 6vw, 5rem); font-weight: 800; letter-spacing: -.05em; line-height: 1; overflow-wrap: anywhere; }
+.hero-meta { margin: 0; color: #d8d3dc; font-size: .92rem; display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.hero-meta strong { color: var(--texto); }
+.hero-meta .ponto::before { content: '•'; margin-right: .4rem; }
+.barra-acoes { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 1.25rem 2rem; }
+.secao-lista { padding: 0 2rem 3rem; }
+.secao-titulo { margin: 0 0 1rem; font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; }
+@media (max-width: 700px) {
+  .hero { flex-direction: column; align-items: center; text-align: center; }
+  .hero-capa { width: 160px; height: 160px; }
+  .hero-meta { justify-content: center; }
+}

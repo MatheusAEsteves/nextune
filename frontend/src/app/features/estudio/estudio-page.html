@@ -1,78 +1,95 @@
 <div class="rolavel">
-  <div class="container">
-    @if (auth.artista() === undefined) {
-      <p class="vazio">Carregando...</p>
-    } @else {
-      @let artista = auth.artista();
+  @if (auth.artista() === undefined) {
+    <p class="vazio">Carregando...</p>
+  } @else {
+    @let artista = auth.artista();
 
-      <h1 class="titulo-pagina">{{ artista ? 'Meu estúdio' : 'Quero ser artista' }}</h1>
-      @if (!artista) {
-        <p class="intro">
-          Ative seu perfil de artista para publicar trechos das suas músicas e ser descoberto por quem ouve.
-          É só informar o nome artístico; os links são opcionais.
-        </p>
-      }
-
-      <form class="cartao-ui form" (ngSubmit)="salvar()">
-        <div class="campo">
-          <label for="nomeArtistico">Nome artístico</label>
-          <input id="nomeArtistico" name="nomeArtistico" type="text" maxlength="100" [(ngModel)]="nomeArtistico" />
-          @if (erroCampos()['nomeArtistico']) { <span class="erro">{{ erroCampos()['nomeArtistico'] }}</span> }
-        </div>
-        <div class="campo">
-          <label for="instagram">Instagram</label>
-          <input id="instagram" name="instagram" type="url" maxlength="255" placeholder="https://instagram.com/seuperfil" [(ngModel)]="instagram" />
-          @if (erroCampos()['instagramUrl']) { <span class="erro">{{ erroCampos()['instagramUrl'] }}</span> }
-        </div>
-        <div class="campo">
-          <label for="spotify">Spotify</label>
-          <input id="spotify" name="spotify" type="url" maxlength="255" placeholder="https://open.spotify.com/artist/..." [(ngModel)]="spotify" />
-          @if (erroCampos()['spotifyUrl']) { <span class="erro">{{ erroCampos()['spotifyUrl'] }}</span> }
-        </div>
-        <div class="campo">
-          <label for="youtube">YouTube</label>
-          <input id="youtube" name="youtube" type="url" maxlength="255" placeholder="https://youtube.com/@seucanal" [(ngModel)]="youtube" />
-          @if (erroCampos()['youtubeUrl']) { <span class="erro">{{ erroCampos()['youtubeUrl'] }}</span> }
-        </div>
-
-        @if (erroGeral()) { <p class="erro" role="alert">{{ erroGeral() }}</p> }
-        @if (mensagem()) { <p class="ok" role="status">{{ mensagem() }}</p> }
-
-        <div class="linha">
-          <button class="btn btn-primario btn-pequeno" type="submit" [disabled]="salvando()">
-            {{ salvando() ? 'Salvando...' : artista ? 'Salvar alterações' : 'Ativar perfil de artista' }}
-          </button>
-          @if (artista) {
-            <a class="btn btn-secundario btn-pequeno" [routerLink]="['/artista', artista.id]">Ver perfil público</a>
-          }
-        </div>
-      </form>
-
-      @if (artista) {
-        <section class="musicas">
-          <div class="cabecalho">
-            <h2>Minhas músicas</h2>
-            <a class="btn btn-primario btn-pequeno" routerLink="/publicar">
-              <app-icone nome="mais" [tamanho]="16" /> Publicar música
-            </a>
+    @if (artista) {
+      <header class="hero">
+        <div class="hero-capa"><app-icone nome="microfone" [tamanho]="80" /></div>
+        <div class="hero-textos">
+          <span class="hero-rotulo">Meu estúdio</span>
+          <h1>{{ artista.nomeArtistico }}</h1>
+          <div class="numeros">
+            <div><strong>{{ posts.itens().length }}{{ posts.temMais() ? '+' : '' }}</strong><span>músicas</span></div>
+            <div><strong>{{ totalCurtidas() }}</strong><span>curtidas</span></div>
           </div>
+        </div>
+      </header>
 
-          @if (posts.itens().length > 0) {
-            <app-post-grade [posts]="posts.itens()" [mostrarArtista]="false" />
-          } @else if (posts.carregando()) {
-            <p class="vazio">Carregando...</p>
-          } @else if (posts.iniciada() && !posts.erro()) {
-            <p class="vazio">Você ainda não publicou nenhuma música.</p>
-          }
-          @if (posts.erro()) { <p class="vazio aviso-erro">{{ posts.erro() }}</p> }
-          @if (posts.temMais() && posts.iniciada() && posts.itens().length > 0) {
-            <p class="linha" style="justify-content: center; margin-top: 1.5rem">
-              <button type="button" class="btn btn-secundario btn-pequeno" [disabled]="posts.carregando()"
-                      (click)="posts.carregarMais()">Carregar mais</button>
-            </p>
-          }
-        </section>
-      }
+      <div class="barra-acoes">
+        <a class="btn btn-primario" routerLink="/publicar"><app-icone nome="mais" [tamanho]="18" /> Publicar música</a>
+        <a class="btn btn-secundario btn-pequeno" [routerLink]="['/artista', artista.id]">Ver perfil público</a>
+      </div>
+
+      <section class="secao-lista">
+        <h2 class="secao-titulo">Minhas músicas</h2>
+        <app-post-lista [posts]="posts.itens()" [mostrarArtista]="false" [editavel]="true" />
+        @if (posts.carregando()) {
+          <p class="vazio">Carregando...</p>
+        } @else if (posts.iniciada() && !posts.erro() && posts.itens().length === 0) {
+          <div class="vazio">Você ainda não publicou nenhuma música. Que tal começar agora?</div>
+        }
+        @if (posts.erro()) { <p class="vazio aviso-erro">{{ posts.erro() }}</p> }
+        @if (posts.temMais() && posts.iniciada() && posts.itens().length > 0) {
+          <p class="linha" style="justify-content: center; margin-top: 1.5rem">
+            <button type="button" class="btn btn-secundario btn-pequeno" [disabled]="posts.carregando()"
+                    (click)="posts.carregarMais()">Carregar mais</button>
+          </p>
+        }
+      </section>
+
+      <section class="secao-lista">
+        <h2 class="secao-titulo">Perfil de artista</h2>
+        <ng-container [ngTemplateOutlet]="formulario" [ngTemplateOutletContext]="{ $implicit: artista }" />
+      </section>
+    } @else {
+      <!-- ainda não é artista: convite -->
+      <div class="container convite">
+        <div class="convite-topo">
+          <span class="convite-icone"><app-icone nome="microfone" [tamanho]="36" /></span>
+          <h1 class="titulo-pagina">Mostre sua música <span class="gradiente-texto">pro mundo</span></h1>
+          <p class="intro">
+            Ative seu perfil de artista para publicar trechos das suas músicas e ser descoberto por quem ouve.
+            É só informar o nome artístico; os links são opcionais.
+          </p>
+        </div>
+        <ng-container [ngTemplateOutlet]="formulario" [ngTemplateOutletContext]="{ $implicit: artista }" />
+      </div>
     }
-  </div>
+  }
 </div>
+
+<ng-template #formulario let-artista>
+  <form class="cartao-ui form" id="perfil-artista" (ngSubmit)="salvar()">
+    <div class="campo">
+      <label for="nomeArtistico">Nome artístico</label>
+      <input id="nomeArtistico" name="nomeArtistico" type="text" maxlength="100" [(ngModel)]="nomeArtistico" />
+      @if (erroCampos()['nomeArtistico']) { <span class="erro">{{ erroCampos()['nomeArtistico'] }}</span> }
+    </div>
+    <div class="campo">
+      <label for="instagram">Instagram</label>
+      <input id="instagram" name="instagram" type="url" maxlength="255" placeholder="https://instagram.com/seuperfil" [(ngModel)]="instagram" />
+      @if (erroCampos()['instagramUrl']) { <span class="erro">{{ erroCampos()['instagramUrl'] }}</span> }
+    </div>
+    <div class="campo">
+      <label for="spotify">Spotify</label>
+      <input id="spotify" name="spotify" type="url" maxlength="255" placeholder="https://open.spotify.com/artist/..." [(ngModel)]="spotify" />
+      @if (erroCampos()['spotifyUrl']) { <span class="erro">{{ erroCampos()['spotifyUrl'] }}</span> }
+    </div>
+    <div class="campo">
+      <label for="youtube">YouTube</label>
+      <input id="youtube" name="youtube" type="url" maxlength="255" placeholder="https://youtube.com/@seucanal" [(ngModel)]="youtube" />
+      @if (erroCampos()['youtubeUrl']) { <span class="erro">{{ erroCampos()['youtubeUrl'] }}</span> }
+    </div>
+
+    @if (erroGeral()) { <p class="erro" role="alert">{{ erroGeral() }}</p> }
+    @if (mensagem()) { <p class="ok" role="status">{{ mensagem() }}</p> }
+
+    <div class="linha">
+      <button class="btn btn-primario btn-pequeno" type="submit" [disabled]="salvando()">
+        {{ salvando() ? 'Salvando...' : artista ? 'Salvar alterações' : 'Ativar perfil de artista' }}
+      </button>
+    </div>
+  </form>
+</ng-template>
