@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { InteracaoRequest, Post } from '../../core/models/api.models';
@@ -30,6 +30,12 @@ export class PostPage {
   protected readonly curtidoNaCarga = signal(false);
   protected readonly erro = signal<string | null>(null);
   protected readonly denunciando = signal(false);
+
+  // player próprio (no lugar do <audio controls> nativo)
+  private readonly audioRef = viewChild<ElementRef<HTMLAudioElement>>('audio');
+  protected readonly tocando = signal(false);
+  protected readonly tempo = signal(0);
+  protected readonly duracao = signal(0);
 
   protected readonly ehDono = computed(() => {
     const p = this.post();
@@ -93,5 +99,36 @@ export class PostPage {
     } catch (e) {
       this.erro.set(mensagemDeErro(e).geral);
     }
+  }
+
+  // ---------- player ----------
+
+  protected alternarReproducao(): void {
+    const audio = this.audioRef()?.nativeElement;
+    if (!audio) return;
+    if (audio.paused) audio.play().catch(() => undefined);
+    else audio.pause();
+  }
+
+  protected aoAtualizarTempo(): void {
+    const audio = this.audioRef()?.nativeElement;
+    if (!audio) return;
+    this.tempo.set(audio.currentTime);
+    this.duracao.set(Number.isFinite(audio.duration) ? audio.duration : 0);
+  }
+
+  protected buscar(evento: Event): void {
+    const audio = this.audioRef()?.nativeElement;
+    if (audio) audio.currentTime = Number((evento.target as HTMLInputElement).value);
+  }
+
+  /** 75 -> "1:15" */
+  protected formatar(segundos: number): string {
+    const s = Math.floor(segundos || 0);
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  protected nomesGeneros(p: Post): string {
+    return p.generos.map((g) => g.nome).join(', ');
   }
 }

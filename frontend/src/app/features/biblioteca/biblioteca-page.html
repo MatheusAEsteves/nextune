@@ -1,13 +1,38 @@
 <div class="rolavel">
-  <div class="container">
-    <h1 class="titulo-pagina">{{ titulo() }}</h1>
+  <header class="hero" [style.--hero-cor]="tipo() === 'salvos' ? '#1f3a7a' : '#7a1f35'">
+    <div class="hero-capa" [class.salvos]="tipo() === 'salvos'">
+      <app-icone [nome]="tipo() === 'salvos' ? 'salvar' : 'coracao'" [tamanho]="80" [preenchido]="true" />
+    </div>
+    <div class="hero-textos">
+      <span class="hero-rotulo">Playlist</span>
+      <h1>{{ titulo() }}</h1>
+      <p class="hero-meta">
+        <strong>{{ auth.usuario()?.nome }}</strong>
+        <span class="ponto">{{ lista.itens().length }}{{ lista.temMais() && lista.iniciada() ? '+' : '' }} {{ lista.itens().length === 1 ? 'música' : 'músicas' }}</span>
+      </p>
+    </div>
+  </header>
 
-    @if (lista.itens().length > 0) {
-      <app-post-grade [posts]="lista.itens()" />
-    } @else if (lista.carregando()) {
+  @if (lista.itens().length > 0) {
+    <div class="barra-acoes">
+      <button type="button" class="btn-play" (click)="faixas.tocar(0)" aria-label="Tocar a primeira música">
+        <app-icone nome="play" [tamanho]="22" />
+      </button>
+    </div>
+  }
+
+  <section class="secao-lista">
+    <app-post-lista #faixas [posts]="lista.itens()" />
+
+    @if (lista.carregando()) {
       <p class="vazio">Carregando...</p>
-    } @else if (lista.iniciada() && !lista.erro()) {
-      <p class="vazio">{{ vazio() }}</p>
+    } @else if (lista.iniciada() && !lista.erro() && lista.itens().length === 0) {
+      <div class="vazio estado">
+        <app-icone [nome]="tipo() === 'salvos' ? 'salvar' : 'coracao'" [tamanho]="40" />
+        <strong>{{ tipo() === 'salvos' ? 'Nada salvo ainda' : 'Nenhuma curtida ainda' }}</strong>
+        <span>{{ vazio() }}</span>
+        <a class="btn btn-primario btn-pequeno" routerLink="/">Ir para o feed</a>
+      </div>
     }
 
     @if (lista.erro()) { <p class="vazio aviso-erro">{{ lista.erro() }}</p> }
@@ -18,5 +43,5 @@
                 (click)="lista.carregarMais()">Carregar mais</button>
       </p>
     }
-  </div>
+  </section>
 </div>

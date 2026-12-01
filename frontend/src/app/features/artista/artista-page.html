@@ -1,60 +1,88 @@
 <div class="rolavel">
-  <div class="container">
-    @if (erro()) {
-      <p class="vazio aviso-erro">{{ erro() }}</p>
-    } @else if (artista(); as a) {
-      <header class="cabecalho">
-        <app-avatar [nome]="a.nomeArtistico" [foto]="dono()?.fotoPerfil" [tamanho]="112" />
-        <div class="dados">
-          <h1>{{ a.nomeArtistico }}</h1>
+  @if (erro()) {
+    <p class="vazio aviso-erro">{{ erro() }}</p>
+  } @else if (artista(); as a) {
+    <header class="hero">
+      <app-avatar class="hero-avatar" [nome]="a.nomeArtistico" [foto]="dono()?.fotoPerfil" [tamanho]="200" />
+      <div class="hero-textos">
+        <span class="hero-rotulo selo"><app-icone nome="microfone" [tamanho]="16" /> Artista independente</span>
+        <h1>{{ a.nomeArtistico }}</h1>
+        <p class="hero-meta">
           @if (seguidores(); as s) {
-            <p class="meta">{{ s.total }} {{ s.total === 1 ? 'seguidor' : 'seguidores' }}</p>
+            <strong>{{ s.total }}</strong> {{ s.total === 1 ? 'seguidor' : 'seguidores' }}
           }
-          @if (dono()?.bio) { <p class="bio">{{ dono()?.bio }}</p> }
-
-          <div class="linha">
-            @if (ehMeu()) {
-              <a class="btn btn-secundario btn-pequeno" routerLink="/estudio">Editar meu estúdio</a>
-            } @else {
-              @if (seguidores(); as s) {
-                <button type="button" class="btn btn-pequeno" [class.btn-primario]="!s.seguindo"
-                        [class.btn-secundario]="s.seguindo" (click)="alternarSeguir()">
-                  {{ s.seguindo ? 'Seguindo' : 'Seguir' }}
-                </button>
-              }
-              <button type="button" class="btn btn-secundario btn-pequeno" (click)="denunciando.set(true)">
-                <app-icone nome="bandeira" [tamanho]="16" /> Denunciar
-              </button>
-            }
-          </div>
-
-          <div class="linha links">
-            @if (a.instagramUrl) { <a class="chip" [href]="a.instagramUrl" target="_blank" rel="noopener noreferrer">Instagram</a> }
-            @if (a.spotifyUrl) { <a class="chip" [href]="a.spotifyUrl" target="_blank" rel="noopener noreferrer">Spotify</a> }
-            @if (a.youtubeUrl) { <a class="chip" [href]="a.youtubeUrl" target="_blank" rel="noopener noreferrer">YouTube</a> }
-          </div>
-        </div>
-      </header>
-
-      <h2 class="secao">Músicas</h2>
-      @if (posts.itens().length > 0) {
-        <app-post-grade [posts]="posts.itens()" [mostrarArtista]="false" />
-      } @else if (posts.carregando()) {
-        <p class="vazio">Carregando...</p>
-      } @else if (posts.iniciada()) {
-        <p class="vazio">Este artista ainda não publicou músicas.</p>
-      }
-      @if (posts.erro()) { <p class="vazio aviso-erro">{{ posts.erro() }}</p> }
-      @if (posts.temMais() && posts.iniciada() && posts.itens().length > 0) {
-        <p class="linha centro">
-          <button type="button" class="btn btn-secundario btn-pequeno" [disabled]="posts.carregando()"
-                  (click)="posts.carregarMais()">Carregar mais</button>
+          @if (posts.iniciada()) {
+            <span class="ponto">{{ posts.itens().length }}{{ posts.temMais() ? '+' : '' }} {{ posts.itens().length === 1 ? 'música' : 'músicas' }}</span>
+          }
         </p>
+      </div>
+    </header>
+
+    <div class="barra-acoes">
+      @if (posts.itens().length > 0) {
+        <button type="button" class="btn-play" (click)="faixas.tocar(0)" aria-label="Tocar a primeira música">
+          <app-icone nome="play" [tamanho]="22" />
+        </button>
       }
-    } @else {
-      <p class="vazio">Carregando artista...</p>
-    }
-  </div>
+
+      @if (ehMeu()) {
+        <a class="btn btn-secundario btn-pequeno" routerLink="/estudio">Editar meu estúdio</a>
+      } @else {
+        @if (seguidores(); as s) {
+          <button type="button" class="btn btn-pequeno seguir" [class.btn-primario]="!s.seguindo"
+                  [class.btn-secundario]="s.seguindo" (click)="alternarSeguir()">
+            {{ s.seguindo ? 'Seguindo' : 'Seguir' }}
+          </button>
+        }
+      }
+
+      <div class="links">
+        @if (a.instagramUrl) {
+          <a class="link-social" [href]="a.instagramUrl" target="_blank" rel="noopener noreferrer">Instagram</a>
+        }
+        @if (a.spotifyUrl) {
+          <a class="link-social" [href]="a.spotifyUrl" target="_blank" rel="noopener noreferrer">Spotify</a>
+        }
+        @if (a.youtubeUrl) {
+          <a class="link-social" [href]="a.youtubeUrl" target="_blank" rel="noopener noreferrer">YouTube</a>
+        }
+      </div>
+
+      @if (!ehMeu()) {
+        <button type="button" class="denunciar" (click)="denunciando.set(true)" title="Denunciar artista" aria-label="Denunciar artista">
+          <app-icone nome="bandeira" [tamanho]="18" />
+        </button>
+      }
+    </div>
+
+    <div class="corpo">
+      <section>
+        <h2 class="secao-titulo">Músicas</h2>
+        <app-post-lista #faixas [posts]="posts.itens()" [mostrarArtista]="false" />
+        @if (posts.carregando()) {
+          <p class="vazio">Carregando...</p>
+        } @else if (posts.iniciada() && posts.itens().length === 0) {
+          <p class="vazio">Este artista ainda não publicou músicas.</p>
+        }
+        @if (posts.erro()) { <p class="vazio aviso-erro">{{ posts.erro() }}</p> }
+        @if (posts.temMais() && posts.iniciada() && posts.itens().length > 0) {
+          <p class="linha centro">
+            <button type="button" class="btn btn-secundario btn-pequeno" [disabled]="posts.carregando()"
+                    (click)="posts.carregarMais()">Carregar mais</button>
+          </p>
+        }
+      </section>
+
+      @if (dono()?.bio) {
+        <aside class="sobre">
+          <h2 class="secao-titulo">Sobre</h2>
+          <p>{{ dono()?.bio }}</p>
+        </aside>
+      }
+    </div>
+  } @else {
+    <p class="vazio">Carregando artista...</p>
+  }
 </div>
 
 @if (denunciando()) {

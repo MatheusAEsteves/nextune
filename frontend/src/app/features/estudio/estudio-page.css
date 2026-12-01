@@ -1,5 +1,16 @@
-.intro { color: var(--muted); line-height: 1.5; margin: -.5rem 0 1.5rem; max-width: 60ch; }
+.hero { --hero-cor: #7a2f1f; }
+.numeros { display: flex; gap: 2rem; margin-top: .25rem; }
+.numeros div { display: grid; }
+.numeros strong { font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em; }
+.numeros span { color: #d8d3dc; font-size: .85rem; }
+
+.convite { max-width: 620px; }
+.convite-topo { text-align: center; margin-bottom: 1.5rem; }
+.convite-icone {
+  display: inline-grid; place-items: center; width: 76px; height: 76px; border-radius: 22px; margin-bottom: 1rem;
+  background: var(--gradiente); color: #fff; box-shadow: var(--glow);
+}
+.convite .titulo-pagina { font-size: 2.4rem; margin-bottom: .75rem; }
+.intro { color: var(--muted); line-height: 1.55; margin: 0 auto; max-width: 52ch; }
 .ok { color: #6ee7a0; margin: 0; font-size: .9rem; }
-.musicas { margin-top: 2.5rem; }
-.cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
-h2 { margin: 0; font-size: 1.3rem; }
+#perfil-artista { max-width: 720px; }

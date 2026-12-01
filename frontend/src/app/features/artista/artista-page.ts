@@ -9,11 +9,11 @@ import { ListaPaginada } from '../../core/util/lista-paginada';
 import { Avatar } from '../../shared/components/avatar';
 import { DenunciaDialogo } from '../../shared/components/denuncia-dialogo';
 import { Icone } from '../../shared/components/icone';
-import { PostGrade } from '../../shared/components/post-grade';
+import { PostLista } from '../../shared/components/post-lista';
 
 @Component({
   selector: 'app-artista-page',
-  imports: [RouterLink, Avatar, Icone, PostGrade, DenunciaDialogo],
+  imports: [RouterLink, Avatar, Icone, PostLista, DenunciaDialogo],
   templateUrl: './artista-page.html',
   styleUrl: './artista-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
