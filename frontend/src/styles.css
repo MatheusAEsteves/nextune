@@ -1,1 +1,110 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --bg: #08080b;
+  --painel: #111117;
+  --surface: #17171f;
+  --surface-2: #22222d;
+  --surface-3: #2c2c39;
+  --borda: #2a2a36;
+  --texto: #f5f5f7;
+  --muted: #9a9aa8;
+  --accent: #ff3b5c;
+  --accent-2: #ff6b3d;
+  --gradiente: linear-gradient(135deg, var(--accent), var(--accent-2));
+  --glow: 0 8px 28px rgba(255, 59, 92, .35);
+  --radius: 16px;
+  --fonte: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--texto);
+  font-family: var(--fonte);
+  -webkit-font-smoothing: antialiased;
+}
+
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+input, textarea, select { font: inherit; color: inherit; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+::selection { background: rgba(255, 59, 92, .4); }
+
+/* Scrollbar discreta (Chrome/Edge/Firefox) */
+* { scrollbar-width: thin; scrollbar-color: var(--surface-3) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 999px; border: 3px solid transparent; background-clip: padding-box; }
+
+/* ---------- botões ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  padding: .85rem 1.5rem; border-radius: 999px; font-weight: 700; text-decoration: none;
+  transition: transform .12s, opacity .15s, box-shadow .2s, background .15s;
+}
+.btn:active:not(:disabled) { transform: scale(.97); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-primario { background: var(--gradiente); color: #fff; }
+.btn-primario:hover:not(:disabled) { box-shadow: var(--glow); transform: translateY(-1px); }
+.btn-secundario { background: var(--surface-2); border: 1px solid var(--borda); }
+.btn-secundario:hover:not(:disabled) { background: var(--surface-3); }
+.btn-perigo { background: #3a1620; color: #ff7b8f; border: 1px solid #5a2430; }
+.btn-perigo:hover:not(:disabled) { background: #4a1b28; }
+.btn-pequeno { padding: .5rem 1rem; font-size: .85rem; }
+
+/* Botão redondo de play (estilo Spotify) */
+.btn-play {
+  display: inline-grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+  background: var(--gradiente); color: #fff; box-shadow: var(--glow); flex: none;
+  transition: transform .12s;
+}
+.btn-play:hover { transform: scale(1.06); }
+
+/* ---------- utilitários compartilhados pelas telas ---------- */
+.rolavel { height: 100%; overflow-y: auto; }
+.container { max-width: 980px; margin: 0 auto; padding: 2rem 2rem 4rem; animation: entrar .25s ease-out; }
+.titulo-pagina { margin: 0 0 1.5rem; font-size: 2rem; font-weight: 800; letter-spacing: -.03em; }
+.cartao-ui { background: var(--surface); border: 1px solid var(--borda); border-radius: 20px; padding: 1.5rem; }
+.linha { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.vazio { color: var(--muted); text-align: center; padding: 3rem 1rem; }
+.aviso-erro { color: #ff7b8f; }
+.ajuda { color: var(--muted); font-size: .8rem; }
+.erro { color: #ff7b8f; font-size: .85rem; }
+.gradiente-texto { background: var(--gradiente); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+@keyframes entrar { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ---------- formulários ---------- */
+.form { display: grid; gap: 1.1rem; }
+.campo { display: grid; gap: .4rem; }
+.campo label { font-size: .85rem; font-weight: 600; color: var(--muted); }
+.campo input:not([type='file']), .campo textarea, .campo select {
+  width: 100%; background: var(--surface-2); border: 1px solid var(--borda);
+  border-radius: 12px; padding: .8rem 1rem; transition: border-color .15s, box-shadow .15s;
+}
+.campo textarea { resize: vertical; min-height: 96px; }
+.campo input:focus, .campo textarea:focus, .campo select:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255, 59, 92, .18);
+}
+.campo input[type='file'] {
+  color: var(--muted); font-size: .85rem; padding: .6rem; border: 1px dashed var(--borda);
+  border-radius: 12px; background: var(--surface-2); cursor: pointer;
+}
+.campo input[type='file']:hover { border-color: var(--accent); }
+.campo input[type='file']::file-selector-button {
+  margin-right: .75rem; padding: .5rem 1rem; border: 0; border-radius: 999px;
+  background: var(--surface-3); color: var(--texto); font: inherit; font-weight: 700; cursor: pointer;
+}
+
+/* ---------- chips de gênero ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chip {
+  padding: .45rem 1rem; border-radius: 999px; background: var(--surface-2);
+  border: 1px solid var(--borda); font-weight: 600; font-size: .9rem;
+  transition: background .15s, border-color .15s, transform .1s;
+}
+.chip:hover { border-color: var(--muted); }
+.chip:active { transform: scale(.96); }
+.chip.ativo { background: var(--gradiente); border-color: transparent; color: #fff; }

@@ -1,0 +1,43 @@
+/* Layout estilo Spotify: menu e conteúdo em painéis arredondados separados por um respiro. */
+.layout { display: grid; grid-template-columns: 250px 1fr; gap: .5rem; height: 100dvh; padding: .5rem; }
+.lateral {
+  display: flex; flex-direction: column; gap: 1.25rem; overflow-y: auto;
+  padding: 1.25rem .75rem; background: var(--painel); border-radius: 14px;
+}
+.logo {
+  display: flex; align-items: center; gap: .6rem; padding: 0 .6rem;
+  text-decoration: none; font-weight: 800; font-size: 1.45rem; letter-spacing: -.03em;
+}
+.logo-icone {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px;
+  background: var(--gradiente); color: #fff; box-shadow: var(--glow);
+}
+nav { display: grid; gap: .15rem; }
+.grupo { margin: 0 0 .25rem; padding: 0 .85rem; font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+nav a, .sair, .usuario {
+  position: relative; display: flex; align-items: center; gap: .85rem; width: 100%;
+  padding: .7rem .85rem; border-radius: 10px; text-decoration: none; font-weight: 600; color: var(--muted);
+  transition: color .15s, background .15s;
+}
+nav a:hover, .sair:hover, .usuario:hover { color: var(--texto); background: var(--surface); }
+nav a.ativo, .usuario.ativo { color: var(--texto); background: var(--surface-2); }
+nav a.ativo app-icone { color: var(--accent); }
+nav a.ativo::before {
+  content: ''; position: absolute; left: 0; top: 22%; bottom: 22%; width: 3px;
+  border-radius: 3px; background: var(--gradiente);
+}
+.rodape { margin-top: auto; display: grid; gap: .15rem; padding-top: .75rem; border-top: 1px solid var(--borda); }
+.usuario { min-width: 0; color: var(--texto); }
+.nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conteudo {
+  height: calc(100dvh - 1rem); min-width: 0; overflow: hidden; border-radius: 14px;
+  background: linear-gradient(180deg, #16121a 0, var(--painel) 320px);
+}
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 76px 1fr; }
+  .logo span, nav a span, .sair span, .nome, .grupo { display: none; }
+  .lateral { align-items: center; padding-inline: .5rem; }
+  .logo { padding: 0; }
+  nav a, .sair, .usuario { justify-content: center; padding-inline: 0; }
+}
