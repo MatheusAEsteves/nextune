@@ -48,6 +48,7 @@ export class FeedPage implements OnInit, OnDestroy {
   protected readonly seguidores = signal<Record<string, Seguidores>>({});
   protected readonly comentariosDe = signal<Post | null>(null); // gaveta de comentários aberta para este post
   protected readonly denunciando = signal<Post | null>(null);
+  protected readonly coracaoEm = signal<string | null>(null); // post que está mostrando o coração do duplo clique
 
   private readonly observador: IntersectionObserver;
   private idAtivo: string | null = null;
@@ -209,6 +210,13 @@ export class FeedPage implements OnInit, OnDestroy {
 
   protected alternarCurtida(post: Post): void {
     this.alternar(post, 'curtido');
+  }
+
+  /** Duplo clique no card: curte (nunca descurte) e mostra o coração grande, como no TikTok. */
+  protected curtirDuploClique(post: Post): void {
+    if (!this.curtidos()[post.id]) this.alternarCurtida(post);
+    this.coracaoEm.set(post.id);
+    setTimeout(() => this.coracaoEm.set(null), 800);
   }
 
   protected alternarSalvo(post: Post): void {
