@@ -1,6 +1,20 @@
 <div class="rolavel">
   @if (auth.usuario(); as u) {
-    <header class="hero">
+    <header class="hero" [class.com-capa]="!!u.capaPerfil" [style.background-image]="api.fundoDeCapa(u.capaPerfil)">
+      <div class="acoes-capa">
+        <label class="btn-capa" [class.desabilitado]="enviandoCapa()">
+          <app-icone nome="editar" [tamanho]="16" />
+          {{ enviandoCapa() ? 'Enviando...' : u.capaPerfil ? 'Trocar capa' : 'Adicionar capa' }}
+          <input type="file" accept="image/jpeg,image/png,image/webp" hidden [disabled]="enviandoCapa()"
+                 (change)="escolherCapa($event)" />
+        </label>
+        @if (u.capaPerfil) {
+          <button type="button" class="btn-capa" [disabled]="enviandoCapa()" (click)="removerCapa()" title="Remover capa">
+            <app-icone nome="lixeira" [tamanho]="16" />
+          </button>
+        }
+      </div>
+
       <!-- clicar na foto abre o seletor de arquivo -->
       <label class="foto" [class.desabilitado]="enviandoFoto()" title="Trocar foto">
         <app-avatar [nome]="u.nome" [foto]="u.fotoPerfil" [tamanho]="200" />
@@ -30,7 +44,7 @@
         <div class="artistas">
           @for (a of seguindo.itens(); track a.id) {
             <a class="artista" [routerLink]="['/artista', a.id]">
-              <app-avatar [nome]="a.nomeArtistico" [tamanho]="120" />
+              <app-avatar [nome]="a.nomeArtistico" [foto]="a.fotoPerfil" [tamanho]="120" />
               <strong>{{ a.nomeArtistico }}</strong>
               <small>Artista</small>
             </a>

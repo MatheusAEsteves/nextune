@@ -115,6 +115,8 @@ a { color: inherit; }
   background: linear-gradient(180deg, var(--hero-cor, #7a1f35) 0%, rgba(17, 17, 23, 0) 100%);
   animation: entrar .25s ease-out;
 }
+/* topo com imagem de capa do perfil (ApiService.fundoDeCapa) */
+.hero.com-capa { position: relative; min-height: 360px; background-size: cover; background-position: center; }
 .hero-capa {
   display: grid; place-items: center; flex: none; width: 200px; height: 200px; border-radius: 10px; overflow: hidden;
   background: var(--gradiente); color: #fff; box-shadow: 0 20px 60px rgba(0, 0, 0, .5);

@@ -10,6 +10,7 @@ export interface Usuario {
   nome: string;
   email?: string | null; // só vem no perfil próprio (/usuarios/me)
   fotoPerfil: string | null;
+  capaPerfil: string | null; // imagem de fundo do perfil
   bio: string | null;
   dataCriacao: string;
 }
@@ -82,12 +83,15 @@ export interface Artista {
   instagramUrl: string | null;
   spotifyUrl: string | null;
   youtubeUrl: string | null;
+  fotoPerfil: string | null; // do usuário dono do perfil de artista
+  capaPerfil: string | null;
 }
 
 export interface UsuarioPublico {
   id: string;
   nome: string;
   fotoPerfil: string | null;
+  capaPerfil: string | null;
   bio: string | null;
   dataCriacao: string;
 }

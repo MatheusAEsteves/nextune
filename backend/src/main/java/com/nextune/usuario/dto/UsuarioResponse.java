@@ -8,6 +8,7 @@ public record UsuarioResponse(
         String nome,
         String email,
         String fotoPerfil,
+        String capaPerfil,
         String bio,
         LocalDate dataCriacao
 ) {}

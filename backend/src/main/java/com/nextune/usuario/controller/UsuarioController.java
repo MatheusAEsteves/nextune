@@ -50,6 +50,17 @@ public class UsuarioController {
         return usuarioService.atualizarFoto(usuarioLogado.id(), foto);
     }
 
+    /** Upload da capa (imagem de fundo) do perfil (multipart, campo "capa"). */
+    @PostMapping(value = "/me/capa", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public UsuarioResponse atualizarCapa(@RequestParam("capa") MultipartFile capa) {
+        return usuarioService.atualizarCapa(usuarioLogado.id(), capa);
+    }
+
+    @DeleteMapping("/me/capa")
+    public UsuarioResponse removerCapa() {
+        return usuarioService.removerCapa(usuarioLogado.id());
+    }
+
     /** Perfil público de outro usuário (sem e-mail). */
     @GetMapping("/{id}")
     public UsuarioPublicoResponse buscar(@PathVariable UUID id) {
