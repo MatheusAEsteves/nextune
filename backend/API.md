@@ -20,7 +20,8 @@ Base: `http://localhost:8080`. JSON em UTF-8. Ids são UUID (gêneros usam núme
   `Authorization: Basic base64(email:senha)` e também `X-Requested-With: XMLHttpRequest`
   (sem ele o navegador abre a janelinha nativa de login quando vem um 401).
   Para **validar o login**, chame `GET /usuarios/me`: 200 = credenciais corretas, 401 = e-mail ou senha errados.
-  Guarde as credenciais só em memória (não em localStorage) e crie um interceptor do Angular que coloque o header.
+  O front guarda a credencial no `sessionStorage` da aba (sobrevive ao F5, some ao fechar a aba ou ao clicar em Sair)
+  e um interceptor do Angular coloca o header em toda chamada.
   `<audio>` e `<img>` não enviam header: por isso `/uploads/**` é público.
 
 ## Regras de validação (espelhe no formulário)
