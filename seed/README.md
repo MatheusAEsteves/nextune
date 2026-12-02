@@ -1,0 +1,37 @@
+# Dados de demonstração
+
+Popula o Nextune com artistas, músicas, capas, fotos e capas de perfil, curtidas, salvos, seguidores, comentários, amizades e denúncias, tudo pela própria API.
+
+## Como rodar
+
+Com o MySQL e o backend rodando (`localhost:8080`):
+
+```bash
+node seed/seed.mjs
+```
+
+Precisa de Node 18 ou mais novo e não instala nada. Pode rodar mais de uma vez: o que já existe é pulado.
+Para outro endereço: `node seed/seed.mjs http://meu-servidor:8080`.
+
+## O que entra
+
+- **14 artistas** com 50 músicas, de clássica, rock, metal, blues, jazz, R&B, eletrônica, pop, lo-fi e funk. Cada uma tem capa e trecho de 30s.
+- **9 ouvintes** com gêneros favoritos, bio e foto, que curtem, salvam, pulam, seguem e comentam de acordo com o gosto.
+- **Amizades** entre os ouvintes (e 2 pedidos pendentes), para o selo "Fulano curtiu" no feed.
+- **3 denúncias pendentes** para a tela de administração.
+
+Todas as contas usam a senha `12345678`. Exemplos: `ana@nextune.com` (ouvinte) e `luna@nextune.com` (artista).
+A lista completa está em `dados.mjs`.
+
+## Músicas
+
+As músicas são trechos de faixas reais do **Kevin MacLeod (incompetech.com)**, licença
+[Creative Commons BY 4.0](https://creativecommons.org/licenses/by/4.0/). O crédito vai na descrição de cada post.
+Os artistas e ouvintes são fictícios; capas e fotos foram geradas para o projeto.
+
+| Pasta | Conteúdo |
+|---|---|
+| `audios/` | trechos de 30s em mp3 (96 kbps) |
+| `capas/` | capas 600×600 em jpg |
+| `fotos/` | fotos de perfil 400×400 em jpg |
+| `capas-perfil/` | capas de fundo do perfil 1500×500 em jpg |
