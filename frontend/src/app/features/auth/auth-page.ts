@@ -4,13 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { mensagemDeErro } from '../../core/util/erros';
-import { Icone } from '../../shared/components/icone';
+import { Logo } from '../../shared/components/logo';
 
 type Modo = 'entrar' | 'cadastrar';
 
 @Component({
   selector: 'app-auth-page',
-  imports: [FormsModule, Icone],
+  imports: [FormsModule, Logo],
   templateUrl: './auth-page.html',
   styleUrl: './auth-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
