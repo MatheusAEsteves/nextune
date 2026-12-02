@@ -16,6 +16,9 @@
   filter: blur(70px) saturate(1.4); opacity: 0; transition: opacity .6s; pointer-events: none;
 }
 .item.ativo .fundo { opacity: .35; }
+/* espaço vazio à esquerda do mesmo tamanho da coluna de botões: assim o card fica no centro, alinhado com as abas */
+.item::before { content: ''; flex: none; width: 72px; }
+@media (max-width: 600px) { .item::before { display: none; } }
 
 /* rótulo "Para você" no topo, como no TikTok */
 .topo { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; justify-content: center; gap: 1.5rem; padding: 1rem; pointer-events: none; }
@@ -99,7 +102,7 @@
 .barra:hover .trilho { height: 7px; }
 .preenchimento { height: 100%; background: var(--gradiente); box-shadow: 0 0 12px rgba(255, 59, 92, .7); }
 
-.acoes { align-self: flex-end; display: grid; gap: 1rem; padding-bottom: 1rem; }
+.acoes { flex: none; width: 72px; justify-items: center; align-self: flex-end; display: grid; gap: 1rem; padding-bottom: 1rem; }
 .acao {
   display: grid; justify-items: center; gap: .25rem; text-decoration: none;
   font-size: .75rem; font-weight: 600; color: var(--texto);
