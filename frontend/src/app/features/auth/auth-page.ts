@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
@@ -26,6 +26,13 @@ export class AuthPage {
   protected readonly enviando = signal(false);
   protected readonly erroGeral = signal<string | null>(null);
   protected readonly erroCampos = signal<Record<string, string>>({});
+  /** Segundos que faltam para poder tentar de novo depois de muitas senhas erradas (0 = liberado). */
+  protected readonly bloqueado = signal(0);
+  private cronometro?: ReturnType<typeof setInterval>;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => clearInterval(this.cronometro));
+  }
 
   protected trocarModo(): void {
     this.modo.update((m) => (m === 'entrar' ? 'cadastrar' : 'entrar'));
@@ -37,7 +44,7 @@ export class AuthPage {
     this.erroGeral.set(null);
     const invalidos = this.validar();
     this.erroCampos.set(invalidos);
-    if (Object.keys(invalidos).length > 0) return;
+    if (Object.keys(invalidos).length > 0 || this.bloqueado() > 0) return;
 
     this.enviando.set(true);
     try {
@@ -69,8 +76,24 @@ export class AuthPage {
     return erros;
   }
 
+  /** O backend trava o login por alguns segundos após 5 senhas erradas seguidas (429). */
+  private bloquear(segundos: number): void {
+    clearInterval(this.cronometro);
+    this.bloqueado.set(segundos);
+    this.cronometro = setInterval(() => {
+      this.bloqueado.update((s) => s - 1);
+      if (this.bloqueado() <= 0) {
+        clearInterval(this.cronometro);
+        this.erroGeral.set(null);
+      }
+    }, 1000);
+  }
+
   private tratarErro(erro: unknown): void {
-    if (erro instanceof HttpErrorResponse && erro.status === 401) {
+    if (erro instanceof HttpErrorResponse && erro.status === 429) {
+      this.erroGeral.set('Muitas tentativas com senha errada. Por segurança, o login foi travado por alguns segundos.');
+      this.bloquear(Number(erro.error?.campos?.segundos) || 30);
+    } else if (erro instanceof HttpErrorResponse && erro.status === 401) {
       this.erroGeral.set('E-mail ou senha incorretos.');
     } else if (erro instanceof HttpErrorResponse && erro.status === 409) {
       this.erroCampos.set({ email: 'Este e-mail já está cadastrado' });

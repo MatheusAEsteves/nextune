@@ -65,8 +65,12 @@
 
       @if (erroGeral()) { <p class="erro geral" role="alert">{{ erroGeral() }}</p> }
 
-      <button class="btn btn-primario" type="submit" [disabled]="enviando()">
-        {{ enviando() ? 'Aguarde...' : modo() === 'entrar' ? 'Entrar' : 'Criar conta' }}
+      <button class="btn btn-primario" type="submit" [disabled]="enviando() || bloqueado() > 0">
+        @if (bloqueado() > 0) {
+          Tente de novo em {{ bloqueado() }}s
+        } @else {
+          {{ enviando() ? 'Aguarde...' : modo() === 'entrar' ? 'Entrar' : 'Criar conta' }}
+        }
       </button>
     </form>
   </section>

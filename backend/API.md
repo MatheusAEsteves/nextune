@@ -22,6 +22,9 @@ Base: `http://localhost:8080`. JSON em UTF-8. Ids são UUID (gêneros usam núme
   Para **validar o login**, chame `GET /usuarios/me`: 200 = credenciais corretas, 401 = e-mail ou senha errados.
   Guarde as credenciais só em memória (não em localStorage) e crie um interceptor do Angular que coloque o header.
   `<audio>` e `<img>` não enviam header: por isso `/uploads/**` é público.
+- **Senha errada várias vezes:** 5 erros seguidos para o mesmo e-mail em até 1 minuto travam aquele e-mail por 30 segundos.
+  Nesse tempo qualquer chamada com ele responde `429` (mesmo com a senha certa), com `campos.segundos` = quanto falta
+  e o header `Retry-After`. Acertar a senha zera a contagem. A contagem fica em memória (reiniciar o backend zera).
 
 ## Regras de validação (espelhe no formulário)
 
