@@ -162,7 +162,8 @@
   border-left: 1px solid var(--borda);
 }
 .pagina.com-gaveta .feed { width: calc(100% - 380px); }
-.pagina.com-gaveta .navegacao { right: calc(380px + 1.5rem); }
+/* com os comentários abertos o espaço fica apertado: o card sai do centro e as setas somem (dá para rolar) */
+.pagina.com-gaveta .item::before, .pagina.com-gaveta .navegacao { display: none; }
 
 /* telas baixas: botões só com ícone */
 @media (max-height: 780px) {
