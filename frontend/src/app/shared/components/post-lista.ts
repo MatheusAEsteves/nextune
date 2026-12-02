@@ -5,7 +5,7 @@ import { ApiService } from '../../core/services/api.service';
 import { Icone } from './icone';
 
 /**
- * Lista de faixas no estilo Spotify: #, capa, título/artista, gêneros e curtidas.
+ * Lista de faixas no estilo Spotify: #, capa, título/artista, gêneros, curtidas e comentários.
  * Passando o mouse, o número vira um play que toca o trecho ali mesmo (um áudio por vez).
  */
 @Component({
@@ -18,6 +18,7 @@ import { Icone } from './icone';
         <div class="cabecalho" aria-hidden="true">
           <span>#</span><span>Título</span><span class="col-generos">Gêneros</span>
           <span class="col-curtidas"><app-icone nome="coracao" [tamanho]="16" /></span>
+          <span class="col-curtidas col-comentarios"><app-icone nome="comentario" [tamanho]="16" /></span>
           @if (editavel()) { <span></span> }
         </div>
       }
@@ -45,6 +46,7 @@ import { Icone } from './icone';
 
           <span class="col-generos generos">{{ nomesGeneros(p) }}</span>
           <span class="col-curtidas curtidas">{{ p.totalCurtidas }}</span>
+          <span class="col-curtidas col-comentarios curtidas">{{ p.totalComentarios }}</span>
 
           @if (editavel()) {
             <a class="editar" [routerLink]="['/post', p.id, 'editar']" title="Editar música" aria-label="Editar música">
@@ -58,10 +60,10 @@ import { Icone } from './icone';
   styles: `
     .lista { display: grid; }
     .cabecalho, .faixa {
-      display: grid; grid-template-columns: 40px minmax(0, 1fr) minmax(0, .6fr) 60px; align-items: center; gap: 1rem;
+      display: grid; grid-template-columns: 40px minmax(0, 1fr) minmax(0, .6fr) 60px 60px; align-items: center; gap: 1rem;
       padding: .45rem 1rem;
     }
-    :host(.editavel) .cabecalho, :host(.editavel) .faixa { grid-template-columns: 40px minmax(0, 1fr) minmax(0, .6fr) 60px 36px; }
+    :host(.editavel) .cabecalho, :host(.editavel) .faixa { grid-template-columns: 40px minmax(0, 1fr) minmax(0, .6fr) 60px 60px 36px; }
     .cabecalho {
       color: var(--muted); font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
       border-bottom: 1px solid var(--borda); margin-bottom: .5rem; padding-block: .6rem;
@@ -95,7 +97,7 @@ import { Icone } from './icone';
     .eq i:nth-child(3) { animation-delay: -.6s; }
     @keyframes eq { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
 
-    @media (max-width: 640px) { .col-generos { display: none; } .cabecalho, .faixa { grid-template-columns: 32px minmax(0, 1fr) 48px !important; } }
+    @media (max-width: 640px) { .col-generos, .col-comentarios { display: none; } .cabecalho, .faixa { grid-template-columns: 32px minmax(0, 1fr) 48px !important; } }
   `,
   host: { '[class.editavel]': 'editavel()' },
 })

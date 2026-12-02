@@ -18,4 +18,5 @@ public record PostResponse(
         LocalDateTime dataPublicacao,
         ArtistaResumoResponse artista,
         List<GeneroResponse> generos,
-        long totalCurtidas) {}
+        long totalCurtidas,
+        long totalComentarios) {}

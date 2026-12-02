@@ -30,6 +30,7 @@ export interface Post {
   artista: ArtistaResumo;
   generos: Genero[];
   totalCurtidas: number;
+  totalComentarios: number;
 }
 
 export interface Preferencia {

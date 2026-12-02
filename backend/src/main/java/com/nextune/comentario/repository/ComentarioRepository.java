@@ -14,4 +14,6 @@ public interface ComentarioRepository extends JpaRepository<ComentarioModel, UUI
 
     @EntityGraph(attributePaths = "usuario")
     Page<ComentarioModel> findByPostIdOrderByDataComentarioDesc(UUID postId, Pageable pageable);
+
+    long countByPostId(UUID postId);
 }

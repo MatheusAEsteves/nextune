@@ -1,6 +1,7 @@
 package com.nextune.post.mapper;
 
 import com.nextune.artista.mapper.ArtistaMapper;
+import com.nextune.comentario.repository.ComentarioRepository;
 import com.nextune.feed.repository.InteracaoRepository;
 import com.nextune.genero.dto.GeneroResponse;
 import com.nextune.genero.entity.GeneroModel;
@@ -17,9 +18,11 @@ import java.util.List;
 public class PostMapper {
 
     private final InteracaoRepository interacaoRepository;
+    private final ComentarioRepository comentarioRepository;
 
-    public PostMapper(InteracaoRepository interacaoRepository) {
+    public PostMapper(InteracaoRepository interacaoRepository, ComentarioRepository comentarioRepository) {
         this.interacaoRepository = interacaoRepository;
+        this.comentarioRepository = comentarioRepository;
     }
 
     public PostResponse toResponse(PostModel p) {
@@ -34,7 +37,8 @@ public class PostMapper {
                 p.getDataPublicacao(),
                 ArtistaMapper.toResumo(p.getArtista()),
                 generos,
-                interacaoRepository.countByIdPostIdAndCurtidoTrue(p.getId()));
+                interacaoRepository.countByIdPostIdAndCurtidoTrue(p.getId()),
+                comentarioRepository.countByPostId(p.getId()));
     }
 
     public List<PostResponse> toResponseList(Collection<PostModel> posts) {
