@@ -15,9 +15,29 @@ function codificarBasic(email: string, senha: string): string {
   return btoa(binario);
 }
 
+function lerSessao(): string | null {
+  try {
+    return sessionStorage.getItem(CHAVE_SESSAO);
+  } catch {
+    return null; // navegador bloqueando o storage: só não lembra a sessão
+  }
+}
+
+function salvarSessao(credencial: string | null): void {
+  try {
+    if (credencial) sessionStorage.setItem(CHAVE_SESSAO, credencial);
+    else sessionStorage.removeItem(CHAVE_SESSAO);
+  } catch {
+    // idem
+  }
+}
+
+/** Onde a sessão fica guardada para sobreviver ao F5. sessionStorage some ao fechar a aba. */
+const CHAVE_SESSAO = 'nextune.sessao';
+
 /**
  * Sessão HTTP Basic. A API não tem endpoint de login: "entrar" = chamar GET /usuarios/me com as credenciais.
- * As credenciais ficam só em memória (como recomenda o API.md), então recarregar a página (F5) desloga.
+ * A credencial fica no sessionStorage da aba: o F5 não desloga, mas fechar a aba (ou clicar em Sair) sim.
  */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -44,7 +64,21 @@ export class AuthService {
   }
 
   async entrar(email: string, senha: string): Promise<Usuario> {
-    const credencial = codificarBasic(email, senha);
+    return this.entrarComCredencial(codificarBasic(email, senha));
+  }
+
+  /** Chamado ao abrir o app (ver app.config.ts): se havia sessão na aba, entra de novo sem pedir a senha. */
+  async restaurar(): Promise<void> {
+    const salva = lerSessao();
+    if (!salva) return;
+    try {
+      await this.entrarComCredencial(salva);
+    } catch {
+      salvarSessao(null); // senha mudou, conta removida ou API fora do ar: volta para o login
+    }
+  }
+
+  private async entrarComCredencial(credencial: string): Promise<Usuario> {
     const usuario = await firstValueFrom(
       this.http.get<Usuario>(`${environment.apiUrl}/usuarios/me`, {
         headers: { Authorization: `Basic ${credencial}` },
@@ -53,6 +87,7 @@ export class AuthService {
     );
     this.credencial.set(credencial);
     this.usuario.set(usuario);
+    salvarSessao(credencial);
     await this.carregarPerfis();
     return usuario;
   }
@@ -84,6 +119,7 @@ export class AuthService {
   }
 
   sair(): void {
+    salvarSessao(null);
     this.credencial.set(null);
     this.usuario.set(null);
     this.artista.set(undefined);
