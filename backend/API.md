@@ -110,6 +110,22 @@ Um `POST /interacoes` só com `postId` registra o post como "visto".
 | `GET /posts/{postId}/comentarios` | Mais recentes primeiro (paginado) |
 | `DELETE /comentarios/{id}` | Autor ou ADMIN (204) |
 
+### Amigos
+Qualquer usuário pode adicionar outro (artista ou não). `status` = `NENHUM`, `PEDIDO_ENVIADO` (eu pedi), `PEDIDO_RECEBIDO` (ele pediu) ou `AMIGOS`.
+Respostas de pessoa: `{id, nome, fotoPerfil, bio, status}`.
+
+| Método e rota | Descrição |
+|---|---|
+| `GET /amigos` | Meus amigos (amizades aceitas) |
+| `GET /amigos/pedidos` | Pedidos que recebi e ainda não respondi |
+| `GET /amigos/enviados` | Pedidos que enviei e ainda não foram aceitos |
+| `GET /amigos/buscar?q=texto` | Pessoas por parte do nome ou e-mail exato (mín. 2 letras, até 20) |
+| `GET /amigos/{usuarioId}` | Situação da amizade com essa pessoa |
+| `PUT /amigos/{usuarioId}` | Envia pedido (se ela já tinha pedido, aceita). Idempotente |
+| `DELETE /amigos/{usuarioId}` | Desfaz amizade, cancela pedido enviado ou recusa o recebido (204) |
+| `GET /amigos/{usuarioId}/curtidas` | Músicas que o amigo curtiu (paginado). 403 se não forem amigos |
+| `GET /amigos/curtiram?posts=id1,id2` | Para o selo "Fulano curtiu": `[{postId, usuarioId, nome, fotoPerfil}]` dos amigos que curtiram esses posts |
+
 ### Denúncias
 | Método e rota | Descrição |
 |---|---|

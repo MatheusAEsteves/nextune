@@ -1,0 +1,40 @@
+.titulo-pagina { margin-bottom: .35rem; }
+.subtitulo { margin: 0 0 1.5rem; color: var(--muted); }
+
+.busca {
+  display: flex; align-items: center; gap: .75rem; padding: 0 1.1rem; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--borda); color: var(--muted); transition: border-color .15s;
+}
+.busca:focus-within { border-color: var(--accent); }
+.busca input { flex: 1; min-width: 0; padding: .95rem 0; border: 0; background: transparent; outline: none; font-size: 1rem; }
+
+.secao { margin-top: 2.25rem; }
+.secao-titulo { display: flex; align-items: center; gap: .6rem; }
+.secao-titulo.menor { font-size: 1.1rem; color: var(--muted); }
+.numero {
+  display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 8px; border-radius: 999px;
+  font-size: .8rem; font-weight: 800; color: #fff; background: var(--gradiente);
+}
+
+/* linha de pessoa (resultado, pedido) */
+.pessoa { display: flex; align-items: center; gap: 1rem; padding: .6rem .75rem; border-radius: 12px; transition: background .15s; }
+.pessoa:hover { background: var(--surface); }
+.pessoa.destaque { background: var(--surface); border: 1px solid var(--borda); margin-bottom: .5rem; }
+.pessoa-link { flex: 1; min-width: 0; display: flex; align-items: center; gap: .9rem; text-decoration: none; color: inherit; }
+.textos { display: grid; min-width: 0; }
+.textos strong, .textos small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.textos small { color: var(--muted); }
+.botoes { display: flex; gap: .5rem; }
+.selo-amigos { display: inline-flex; align-items: center; gap: .35rem; font-size: .85rem; font-weight: 700; color: var(--muted); padding: 0 .5rem; }
+.vazio.pequeno { padding: 1.5rem 1rem; }
+
+/* amigos em cards redondos (como "Artistas que sigo") */
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .5rem; }
+.cartao-amigo { display: grid; gap: .25rem; padding: .85rem; border-radius: 10px; text-decoration: none; color: inherit; transition: background .15s; }
+.cartao-amigo:hover { background: var(--surface-2); }
+.cartao-amigo app-avatar { width: 100% !important; height: auto !important; aspect-ratio: 1; margin-bottom: .5rem; box-shadow: 0 8px 24px rgba(0, 0, 0, .4); }
+.cartao-amigo strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cartao-amigo small { color: var(--muted); }
+.estado { display: grid; justify-items: center; gap: .75rem; }
+
+@media (max-width: 560px) { .pessoa { flex-wrap: wrap; } }

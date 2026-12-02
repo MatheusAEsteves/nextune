@@ -4,7 +4,7 @@ export type NomeIcone =
   | 'coracao' | 'salvar' | 'link' | 'volume' | 'mudo' | 'play'
   | 'cima' | 'baixo' | 'inicio' | 'sair' | 'musica'
   | 'comentario' | 'bandeira' | 'fechar' | 'usuario' | 'microfone'
-  | 'mais' | 'escudo' | 'editar' | 'lixeira' | 'enviar' | 'pause' | 'relogio' | 'disco';
+  | 'mais' | 'escudo' | 'editar' | 'lixeira' | 'enviar' | 'pause' | 'relogio' | 'disco' | 'amigos' | 'busca' | 'check';
 
 /** Ícones SVG em linha (traço, 24x24). Uso: <app-icone nome="coracao" [preenchido]="curtido" /> */
 @Component({
@@ -40,6 +40,12 @@ export type NomeIcone =
         @case ('comentario') { <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /> }
         @case ('bandeira') { <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" /><path d="M4 22v-7" /> }
         @case ('fechar') { <path d="M18 6 6 18" /><path d="m6 6 12 12" /> }
+        @case ('amigos') {
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        }
+        @case ('busca') { <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /> }
+        @case ('check') { <path d="M20 6 9 17l-5-5" /> }
         @case ('usuario') { <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /> }
         @case ('microfone') {
           <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" />

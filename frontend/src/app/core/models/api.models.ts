@@ -96,6 +96,25 @@ export interface UsuarioPublico {
   dataCriacao: string;
 }
 
+/** Situação da amizade com outro usuário, do ponto de vista de quem está logado. */
+export type StatusAmizade = 'NENHUM' | 'PEDIDO_ENVIADO' | 'PEDIDO_RECEBIDO' | 'AMIGOS';
+
+export interface Amigo {
+  id: string;
+  nome: string;
+  fotoPerfil: string | null;
+  bio: string | null;
+  status: StatusAmizade;
+}
+
+/** "Fulano curtiu": um amigo que curtiu um post. */
+export interface CurtidaDeAmigo {
+  postId: string;
+  usuarioId: string;
+  nome: string;
+  fotoPerfil: string | null;
+}
+
 export interface Autor {
   id: string;
   nome: string;

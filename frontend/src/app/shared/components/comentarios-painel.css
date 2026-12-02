@@ -22,3 +22,6 @@
 .envio .btn { justify-self: end; }
 :host(.embutido) { height: auto; border: 1px solid var(--borda); border-radius: 20px; overflow: hidden; }
 :host(.embutido) .lista { max-height: 460px; }
+
+.link-autor { color: inherit; text-decoration: none; }
+.link-autor:hover strong { text-decoration: underline; }

@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { Comentario } from '../../core/models/api.models';
 import { ApiService } from '../../core/services/api.service';
@@ -13,7 +14,7 @@ import { Icone } from './icone';
 /** Lista e envio de comentários de um post. Serve como gaveta (feed) ou embutido numa página. */
 @Component({
   selector: 'app-comentarios-painel',
-  imports: [FormsModule, Icone, Avatar],
+  imports: [FormsModule, RouterLink, Icone, Avatar],
   templateUrl: './comentarios-painel.html',
   styleUrl: './comentarios-painel.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -63,6 +64,11 @@ export class ComentariosPainel {
     } finally {
       this.enviando.set(false);
     }
+  }
+
+  /** Meu comentário leva ao meu perfil; o de outra pessoa, ao perfil dela (onde dá para adicionar como amigo). */
+  protected linkAutor(c: Comentario): string[] {
+    return c.autor.id === this.meuId() ? ['/perfil'] : ['/usuario', c.autor.id];
   }
 
   protected async remover(c: Comentario): Promise<void> {

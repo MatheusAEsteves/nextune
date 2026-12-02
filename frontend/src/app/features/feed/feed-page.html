@@ -34,6 +34,17 @@
           }
 
           <div class="info">
+            @if (amigosCurtiram()[post.id]; as amigos) {
+              <div class="amigos-curtiram">
+                <span class="rostos">
+                  @for (a of amigos.slice(0, 3); track a.usuarioId) {
+                    <app-avatar [nome]="a.nome" [foto]="a.fotoPerfil" [tamanho]="24" />
+                  }
+                </span>
+                <app-icone nome="coracao" [tamanho]="14" [preenchido]="true" />
+                <span>{{ textoAmigos(amigos) }}</span>
+              </div>
+            }
             <div class="linha-artista">
               <a class="artista" [routerLink]="['/artista', post.artista.id]" (click)="$event.stopPropagation()">
                 {{ post.artista.nomeArtistico }}

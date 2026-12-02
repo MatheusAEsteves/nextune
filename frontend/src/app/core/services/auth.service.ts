@@ -58,6 +58,9 @@ export class AuthService {
    */
   readonly admin = signal(false);
 
+  /** Pedidos de amizade esperando resposta (número no menu "Amigos"). Atualizado pelo menu e pela tela de Amigos. */
+  readonly pedidosDeAmizade = signal(0);
+
   get authorization(): string | null {
     const c = this.credencial();
     return c ? `Basic ${c}` : null;
@@ -120,6 +123,7 @@ export class AuthService {
 
   sair(): void {
     salvarSessao(null);
+    this.pedidosDeAmizade.set(0);
     this.credencial.set(null);
     this.usuario.set(null);
     this.artista.set(undefined);
