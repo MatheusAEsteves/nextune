@@ -408,7 +408,7 @@ Hoje existem só os testes gerados pelos projetos (o teste de contexto do Spring
 ## Fluxo de trabalho com Git
 
 - `main`: versão estável; recebe mudanças por Pull Request.
-- `develop`: integração do que está em andamento.
+- `developmente`: integração do que está em andamento.
 - `feature/<nome>`: uma branch por tarefa, com Pull Request para a `develop`.
 
 Mensagens de commit seguem o formato `tipo: descrição` (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`).
@@ -419,22 +419,6 @@ Não versionamos `target/`, `node_modules/`, `uploads/` nem arquivos com senhas.
 
 **Limitações conhecidas**
 
-- Recarregar a página (F5) desloga, e depois do login o usuário sempre cai no feed.
 - HTTP Basic envia a senha em toda requisição, então exige HTTPS fora do ambiente local.
 - O upload confere extensão e tamanho, mas não o conteúdo real do arquivo.
 - Arquivos ficam no disco local do servidor.
-- Não há tela para ver o perfil de quem não é artista.
-
-**Roadmap**
-
-- [x] Cadastro, autenticação e perfil
-- [x] Perfil de artista e publicação de músicas
-- [x] Feed com recomendação por gênero, abas e interações
-- [x] Comentários, seguidores e denúncias
-- [x] Frontend completo (feed, biblioteca, perfis, estúdio, publicação e admin)
-- [ ] Adicionar `role` ao `GET /usuarios/me` (evita a checagem de admin por tentativa)
-- [ ] Testes automatizados do backend e do frontend
-- [ ] Migrar a autenticação para JWT
-- [ ] Painel de estatísticas para o artista (plays, curtidas, seguidores)
-- [ ] Decaimento das preferências antigas na recomendação
-- [ ] Deploy com HTTPS e armazenamento de arquivos em nuvem
