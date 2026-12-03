@@ -1,0 +1,87 @@
+<div class="rolavel">
+  @if (erro()) {
+    <p class="vazio aviso-erro">{{ erro() }}</p>
+  } @else if (post(); as p) {
+    <audio #audio preload="metadata" [src]="api.midiaUrl(p.arquivoAudio) ?? ''"
+           (timeupdate)="aoAtualizarTempo()" (loadedmetadata)="aoAtualizarTempo()"
+           (play)="tocando.set(true)" (pause)="tocando.set(false)" (ended)="tocando.set(false)"></audio>
+
+    <header class="hero">
+      <!-- capa desfocada colore o fundo do cabeçalho -->
+      <img class="hero-fundo" [src]="api.midiaUrl(p.capa)" alt="" aria-hidden="true" />
+      <div class="hero-capa"><img [src]="api.midiaUrl(p.capa)" [alt]="'Capa de ' + p.titulo" /></div>
+      <div class="hero-textos">
+        <span class="hero-rotulo">Trecho de música</span>
+        <h1>{{ p.titulo }}</h1>
+        <p class="hero-meta">
+          <a class="artista" [routerLink]="['/artista', p.artista.id]" (click)="api.registrarEvento('PERFIL', { postId: p.id })">
+            {{ p.artista.nomeArtistico }}@if (p.artista.premium) { <app-selo-premium [tamanho]="16" /> }
+          </a>
+          <span class="ponto">{{ nomesGeneros(p) }}</span>
+          <span class="ponto">{{ totalCurtidas() }} {{ totalCurtidas() === 1 ? 'curtida' : 'curtidas' }}</span>
+          <span class="ponto">{{ totalComentarios() }} {{ totalComentarios() === 1 ? 'comentário' : 'comentários' }}</span>
+        </p>
+      </div>
+    </header>
+
+    <div class="barra-acoes">
+      <button type="button" class="btn-play" (click)="alternarReproducao()" [attr.aria-label]="tocando() ? 'Pausar' : 'Tocar'">
+        <app-icone [nome]="tocando() ? 'pause' : 'play'" [tamanho]="22" />
+      </button>
+
+      <button type="button" class="icone-acao" [class.ativo]="curtido()" [attr.aria-pressed]="curtido()"
+              aria-label="Curtir" title="Curtir" (click)="alternarCurtida()">
+        <app-icone nome="coracao" [tamanho]="28" [preenchido]="curtido()" />
+      </button>
+      <button type="button" class="icone-acao" [class.ativo]="salvo()" [attr.aria-pressed]="salvo()"
+              aria-label="Salvar" title="Salvar" (click)="alternarSalvo()">
+        <app-icone nome="salvar" [tamanho]="26" [preenchido]="salvo()" />
+      </button>
+      <a class="btn btn-secundario btn-pequeno" [href]="p.linkMusica" target="_blank" rel="noopener noreferrer"
+         (click)="api.registrarEvento('MUSICA_COMPLETA', { postId: p.id })">
+        <app-icone nome="link" [tamanho]="16" /> Ouvir completa
+      </a>
+
+      <div class="extras">
+        @if (ehDono()) {
+          <a class="btn btn-secundario btn-pequeno" [routerLink]="['/post', p.id, 'editar']">
+            <app-icone nome="editar" [tamanho]="16" /> Editar
+          </a>
+        } @else {
+          <button type="button" class="icone-acao pequeno" title="Denunciar" aria-label="Denunciar" (click)="denunciando.set(true)">
+            <app-icone nome="bandeira" [tamanho]="20" />
+          </button>
+        }
+        @if (podeExcluir()) {
+          <button type="button" class="btn btn-perigo btn-pequeno" (click)="excluir()">
+            <app-icone nome="lixeira" [tamanho]="16" /> Excluir
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- barra de progresso do trecho -->
+    <div class="progresso">
+      <span>{{ formatar(tempo()) }}</span>
+      <input type="range" min="0" [max]="duracao() || 0" step="0.1" [value]="tempo()" aria-label="Posição do trecho"
+             [style.--pct.%]="duracao() ? (tempo() / duracao()) * 100 : 0" (input)="buscar($event)" />
+      <span>{{ formatar(duracao()) }}</span>
+    </div>
+
+    <div class="corpo">
+      @if (p.descricao) {
+        <section class="sobre">
+          <h2 class="secao-titulo">Sobre a música</h2>
+          <p>{{ p.descricao }}</p>
+        </section>
+      }
+      <app-comentarios-painel [postId]="p.id" [embutido]="true" (alterou)="ajustarComentarios($event)" />
+    </div>
+
+    @if (denunciando()) {
+      <app-denuncia-dialogo [postId]="p.id" (fechar)="denunciando.set(false)" />
+    }
+  } @else {
+    <p class="vazio">Carregando...</p>
+  }
+</div>

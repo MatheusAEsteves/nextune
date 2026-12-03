@@ -1,0 +1,102 @@
+<div class="rolavel">
+  <div class="container">
+    <h1 class="titulo-pagina">Amigos</h1>
+    <p class="subtitulo">Adicione amigos para ver o que eles curtem. No feed aparece quando um amigo curtiu a música.</p>
+
+    <!-- busca -->
+    <label class="busca">
+      <app-icone nome="busca" [tamanho]="20" />
+      <input type="search" placeholder="Buscar pelo nome ou e-mail" maxlength="150" autocomplete="off"
+             [ngModel]="busca()" (ngModelChange)="digitar($event)" (keydown.enter)="buscar()" aria-label="Buscar pessoas" />
+    </label>
+
+    @if (erro()) { <p class="erro" role="alert">{{ erro() }}</p> }
+
+    @if (resultados(); as lista) {
+      <section class="secao">
+        <h2 class="secao-titulo">Resultados</h2>
+        @for (p of lista; track p.id) {
+          <div class="pessoa">
+            <a class="pessoa-link" [routerLink]="['/usuario', p.id]">
+              <app-avatar [nome]="p.nome" [foto]="p.fotoPerfil" [tamanho]="48" />
+              <span class="textos"><strong>{{ p.nome }}</strong>@if (p.bio) { <small>{{ p.bio }}</small> }</span>
+            </a>
+            @switch (p.status) {
+              @case ('NENHUM') {
+                <button type="button" class="btn btn-primario btn-pequeno" [disabled]="ocupado() === p.id" (click)="adicionar(p)">
+                  <app-icone nome="mais" [tamanho]="16" /> Adicionar
+                </button>
+              }
+              @case ('PEDIDO_RECEBIDO') {
+                <button type="button" class="btn btn-primario btn-pequeno" [disabled]="ocupado() === p.id" (click)="adicionar(p)">Aceitar pedido</button>
+              }
+              @case ('PEDIDO_ENVIADO') {
+                <button type="button" class="btn btn-secundario btn-pequeno" [disabled]="ocupado() === p.id" (click)="remover(p)">Cancelar pedido</button>
+              }
+              @case ('AMIGOS') {
+                <span class="selo-amigos"><app-icone nome="check" [tamanho]="16" /> Amigos</span>
+              }
+            }
+          </div>
+        } @empty {
+          <p class="vazio pequeno">{{ buscando() ? 'Buscando...' : 'Ninguém encontrado com esse nome ou e-mail.' }}</p>
+        }
+      </section>
+    }
+
+    <!-- pedidos recebidos -->
+    @if (pedidos().length > 0) {
+      <section class="secao">
+        <h2 class="secao-titulo">Pedidos de amizade <span class="numero">{{ pedidos().length }}</span></h2>
+        @for (p of pedidos(); track p.id) {
+          <div class="pessoa destaque">
+            <a class="pessoa-link" [routerLink]="['/usuario', p.id]">
+              <app-avatar [nome]="p.nome" [foto]="p.fotoPerfil" [tamanho]="48" />
+              <span class="textos"><strong>{{ p.nome }}</strong><small>quer ser seu amigo</small></span>
+            </a>
+            <div class="botoes">
+              <button type="button" class="btn btn-primario btn-pequeno" [disabled]="ocupado() === p.id" (click)="adicionar(p)">Aceitar</button>
+              <button type="button" class="btn btn-secundario btn-pequeno" [disabled]="ocupado() === p.id" (click)="remover(p)">Recusar</button>
+            </div>
+          </div>
+        }
+      </section>
+    }
+
+    <!-- amigos -->
+    <section class="secao">
+      <h2 class="secao-titulo">Meus amigos @if (amigos().length > 0) { <span class="numero">{{ amigos().length }}</span> }</h2>
+      <div class="grade">
+        @for (a of amigos(); track a.id) {
+          <a class="cartao-amigo" [routerLink]="['/usuario', a.id]">
+            <app-avatar [nome]="a.nome" [foto]="a.fotoPerfil" [tamanho]="120" />
+            <strong>{{ a.nome }}</strong>
+            <small>Ver curtidas</small>
+          </a>
+        }
+      </div>
+      @if (carregado() && amigos().length === 0) {
+        <div class="vazio estado">
+          <app-icone nome="amigos" [tamanho]="36" />
+          <span>Você ainda não tem amigos aqui. Busque alguém pelo nome ou toque no nome de quem comentou uma música.</span>
+        </div>
+      }
+    </section>
+
+    <!-- pedidos enviados -->
+    @if (enviados().length > 0) {
+      <section class="secao">
+        <h2 class="secao-titulo menor">Pedidos enviados</h2>
+        @for (p of enviados(); track p.id) {
+          <div class="pessoa">
+            <a class="pessoa-link" [routerLink]="['/usuario', p.id]">
+              <app-avatar [nome]="p.nome" [foto]="p.fotoPerfil" [tamanho]="40" />
+              <span class="textos"><strong>{{ p.nome }}</strong><small>aguardando resposta</small></span>
+            </a>
+            <button type="button" class="btn btn-secundario btn-pequeno" [disabled]="ocupado() === p.id" (click)="remover(p)">Cancelar</button>
+          </div>
+        }
+      </section>
+    }
+  </div>
+</div>

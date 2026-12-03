@@ -1,0 +1,45 @@
+.hero { --hero-cor: #3d2a6b; position: relative; }
+
+/* botões para trocar/remover a capa de fundo, no canto do topo */
+.acoes-capa { position: absolute; top: 1rem; right: 1rem; display: flex; gap: .5rem; }
+.btn-capa {
+  display: inline-flex; align-items: center; gap: .45rem; padding: .5rem .9rem; border-radius: 999px; cursor: pointer;
+  font-size: .82rem; font-weight: 700; color: #fff; background: rgba(0, 0, 0, .45); backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, .15); opacity: .85; transition: opacity .15s, background .15s;
+}
+.btn-capa:hover { opacity: 1; background: rgba(0, 0, 0, .65); }
+.btn-capa.desabilitado { pointer-events: none; opacity: .6; }
+
+/* foto com sobreposição "Trocar foto" ao passar o mouse */
+.foto { position: relative; flex: none; display: block; border-radius: 50%; cursor: pointer; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+.foto-sobreposicao {
+  position: absolute; inset: 0; border-radius: 50%; display: grid; place-content: center; justify-items: center; gap: .4rem;
+  background: rgba(0, 0, 0, .55); font-weight: 700; opacity: 0; transition: opacity .15s;
+}
+.foto:hover .foto-sobreposicao, .foto.desabilitado .foto-sobreposicao { opacity: 1; }
+.foto.desabilitado { pointer-events: none; }
+.bio { margin: .25rem 0 0; max-width: 60ch; color: #d8d3dc; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.corpo { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 2rem; padding: 1.5rem 2rem 3rem; align-items: start; }
+
+/* artistas seguidos em cards redondos (estilo Spotify) */
+.artistas { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .5rem; }
+.artista {
+  display: grid; gap: .25rem; padding: .85rem; border-radius: 10px; text-decoration: none; color: inherit;
+  transition: background .15s;
+}
+.artista:hover { background: var(--surface-2); }
+.artista app-avatar { width: 100% !important; height: auto !important; aspect-ratio: 1; margin-bottom: .5rem; box-shadow: 0 8px 24px rgba(0, 0, 0, .4); }
+.artista strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.artista small { color: var(--muted); }
+.estado { display: grid; justify-items: center; gap: .75rem; }
+.mais { margin-top: 1rem; }
+
+.lado { display: grid; gap: 1rem; }
+.lado .secao-titulo { font-size: 1.15rem; margin: 0; }
+.ok { color: #6ee7a0; margin: 0; font-size: .9rem; }
+.atalhos { display: grid; background: var(--surface); border: 1px solid var(--borda); border-radius: 20px; padding: .5rem; }
+.atalhos a { display: flex; align-items: center; gap: .85rem; padding: .8rem 1rem; border-radius: 12px; text-decoration: none; font-weight: 600; color: var(--muted); }
+.atalhos a:hover { background: var(--surface-2); color: var(--texto); }
+
+@media (max-width: 1000px) { .corpo { grid-template-columns: 1fr; } }

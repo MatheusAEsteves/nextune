@@ -1,0 +1,187 @@
+<audio #audio loop preload="auto"
+       (timeupdate)="aoAtualizarTempo()"
+       (loadedmetadata)="aoAtualizarTempo()"
+       (play)="tocando.set(true)"
+       (pause)="tocando.set(false)"></audio>
+
+<div class="pagina" [class.com-gaveta]="!!comentariosDe()">
+  <nav class="topo" role="tablist" aria-label="Abas da tela inicial">
+    @for (a of abas; track a.valor) {
+      <button type="button" role="tab" class="aba" [class.ativa]="aba() === a.valor"
+              [attr.aria-selected]="aba() === a.valor" (click)="trocarAba(a.valor)">{{ a.rotulo }}</button>
+    }
+  </nav>
+  <div class="feed" role="feed" aria-label="Feed de músicas" [class.travado]="travado() > 0">
+    @for (post of posts(); track post.id; let i = $index) {
+      @let curtido = !!curtidos()[post.id];
+      @let salvo = !!salvos()[post.id];
+
+      @let ativo = i === indiceAtivo();
+      <section class="item" #card [attr.data-indice]="i" [attr.aria-label]="post.titulo" [class.ativo]="ativo">
+        <!-- capa desfocada atrás do card (ambiente) -->
+        <img class="fundo" [src]="api.midiaUrl(post.capa)" alt="" aria-hidden="true" />
+
+        <article class="cartao" (click)="aoClicarCartao(i)" (dblclick)="curtirDuploClique(post)">
+          <img class="capa-fundo" [src]="api.midiaUrl(post.capa)" alt="" aria-hidden="true" draggable="false" />
+          <img class="capa" [class.tocando]="ativo && tocando()" [src]="api.midiaUrl(post.capa)" [alt]="'Capa de ' + post.titulo" draggable="false" />
+          <div class="degrade"></div>
+
+          @if (ativo && !tocando()) {
+            <div class="pausado"><span><app-icone nome="play" [tamanho]="44" /></span></div>
+          }
+          @if (coracaoEm() === post.id) {
+            <div class="explosao" aria-hidden="true"><app-icone nome="coracao" [tamanho]="120" [preenchido]="true" /></div>
+          }
+
+          <div class="info">
+            @if (amigosCurtiram()[post.id]; as amigos) {
+              <div class="amigos-curtiram">
+                <span class="rostos">
+                  @for (a of amigos.slice(0, 3); track a.usuarioId) {
+                    <app-avatar [nome]="a.nome" [foto]="a.fotoPerfil" [tamanho]="24" />
+                  }
+                </span>
+                <app-icone nome="coracao" [tamanho]="14" [preenchido]="true" />
+                <span>{{ textoAmigos(amigos) }}</span>
+              </div>
+            }
+            <div class="linha-artista">
+              <a class="artista" [routerLink]="['/artista', post.artista.id]"
+                 (click)="$event.stopPropagation(); api.registrarEvento('PERFIL', { postId: post.id })">
+                {{ post.artista.nomeArtistico }}
+                @if (post.artista.premium) { <app-selo-premium [tamanho]="18" /> }
+              </a>
+              <button type="button" class="seguir" [class.ativo]="estaSeguindo(post)"
+                      (click)="alternarSeguir($event, post)">
+                {{ estaSeguindo(post) ? 'Seguindo' : '+ Seguir' }}
+              </button>
+            </div>
+            <h2 class="titulo">
+              @if (ativo && tocando()) { <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span> }
+              {{ post.titulo }}
+            </h2>
+            @if (post.descricao) { <p class="descricao">{{ post.descricao }}</p> }
+            <div class="generos">
+              @for (g of post.generos; track g.id) { <span>{{ g.nome }}</span> }
+            </div>
+          </div>
+
+          <div class="barra" (click)="buscar($event, i)" aria-hidden="true">
+            <div class="trilho">
+              <div class="preenchimento" [style.width.%]="i === indiceAtivo() ? progresso() * 100 : 0"></div>
+            </div>
+          </div>
+        </article>
+
+        <div class="acoes">
+          <button type="button" class="acao" [class.ativo]="curtido" [attr.aria-pressed]="curtido"
+                  aria-label="Curtir" (click)="alternarCurtida(post)">
+            <span class="bolha"><app-icone nome="coracao" [preenchido]="curtido" /></span>
+            <span>{{ totalCurtidas(post) }}</span>
+          </button>
+          <button type="button" class="acao" [class.ativo]="comentariosDe()?.id === post.id"
+                  aria-label="Comentários" (click)="alternarComentarios(post)">
+            <span class="bolha"><app-icone nome="comentario" /></span>
+            <span>{{ totalComentarios(post) }}</span>
+          </button>
+          <button type="button" class="acao" [class.ativo]="salvo" [attr.aria-pressed]="salvo"
+                  aria-label="Salvar" (click)="alternarSalvo(post)">
+            <span class="bolha"><app-icone nome="salvar" [preenchido]="salvo" /></span>
+            <span>Salvar</span>
+          </button>
+          <a class="acao" [href]="post.linkMusica" target="_blank" rel="noopener noreferrer"
+             (click)="api.registrarEvento('MUSICA_COMPLETA', { postId: post.id })"
+             aria-label="Ouvir a música completa">
+            <span class="bolha"><app-icone nome="link" /></span>
+            <span>Completa</span>
+          </a>
+          <button type="button" class="acao" [attr.aria-pressed]="mudo()" aria-label="Som" (click)="alternarMudo()">
+            <span class="bolha"><app-icone [nome]="mudo() ? 'mudo' : 'volume'" /></span>
+            <span>{{ mudo() ? 'Mudo' : 'Som' }}</span>
+          </button>
+          <button type="button" class="acao" aria-label="Denunciar" (click)="denunciando.set(post)">
+            <span class="bolha"><app-icone nome="bandeira" /></span>
+            <span>Denunciar</span>
+          </button>
+          <!-- disco girando com a capa (estilo TikTok) -->
+          <a class="disco" [class.girando]="ativo && tocando()" [routerLink]="['/post', post.id]"
+             aria-label="Abrir página da música" title="Abrir página da música">
+            <img [src]="api.midiaUrl(post.capa)" alt="" />
+          </a>
+        </div>
+      </section>
+
+      <!-- a cada 10 músicas, um anúncio do Premium (quem já é Premium não vê) -->
+      @if ((i + 1) % 10 === 0 && mostrarAnuncios()) {
+        <section class="item anuncio" #anuncio data-anuncio="sim" [attr.data-depois]="i" aria-label="Anúncio do Nextune Premium">
+          <div class="cartao-anuncio">
+            <span class="rotulo-anuncio">Anúncio</span>
+            <app-selo-premium [tamanho]="76" />
+            <h2>Nextune <span class="gradiente-texto">Premium</span><br />para artistas</h2>
+            <ul>
+              <li><app-icone nome="check" [tamanho]="18" /> Selo de verificado no seu nome</li>
+              <li><app-icone nome="check" [tamanho]="18" /> Suas músicas recomendadas para mais gente</li>
+              <li><app-icone nome="check" [tamanho]="18" /> Estatísticas: quem viu, quem foi ao seu perfil e cliques no Spotify e YouTube</li>
+            </ul>
+            <p class="preco">R$ 4,99<small>/mês</small></p>
+            <a class="btn btn-primario" routerLink="/premium">Conhecer o Premium</a>
+            <small class="continuar">
+              @if (travado() > 0 && anuncioAtivo() === i) {
+                Você pode continuar em {{ travado() }}s
+              } @else {
+                Role para continuar ouvindo
+              }
+            </small>
+          </div>
+        </section>
+      }
+    }
+
+    @if (posts().length === 0 && carregando()) {
+      <section class="item"><div class="estado">Carregando suas músicas...</div></section>
+    } @else if (fim()) {
+      <section class="item">
+        <div class="estado">
+          @if (posts().length === 0 && aba() === 'inscricoes') {
+            <strong>Nenhuma música de quem você segue</strong>
+            <span>Toque em "+ Seguir" nos artistas que você curtir para ver as músicas deles aqui.</span>
+          } @else if (posts().length === 0) {
+            <strong>Ainda não há músicas por aqui</strong>
+            <span>{{ aba() === 'para-voce' ? 'Você já ouviu tudo o que combina com você. Que tal explorar "Em alta" ou "Recentes"?' : 'Volte mais tarde: novos artistas publicam o tempo todo.' }}</span>
+          } @else {
+            <strong>Você chegou ao fim</strong>
+            <span>{{ aba() === 'para-voce' ? 'Volte mais tarde: novos artistas publicam o tempo todo.' : 'Não há mais músicas nesta aba por enquanto.' }}</span>
+          }
+        </div>
+      </section>
+    }
+  </div>
+
+  <div class="navegacao">
+    <button type="button" class="nav" aria-label="Música anterior"
+            [disabled]="travado() > 0 || (anuncioAtivo() === null && indiceAtivo() === 0)" (click)="irParaAnterior()">
+      <app-icone nome="cima" />
+    </button>
+    <button type="button" class="nav" aria-label="Próxima música"
+            [disabled]="travado() > 0 || (anuncioAtivo() === null && indiceAtivo() >= posts().length - 1)" (click)="irParaProximo()">
+      <app-icone nome="baixo" />
+    </button>
+  </div>
+
+  @if (comentariosDe(); as c) {
+    <aside class="gaveta" aria-label="Comentários">
+      <app-comentarios-painel [postId]="c.id" (fechar)="comentariosDe.set(null)" (alterou)="contarComentario(c.id, $event)" />
+    </aside>
+  }
+
+  @if (erro()) {
+    <div class="aviso" role="alert">
+      <span>{{ erro() }}</span>
+      <button type="button" (click)="carregarMais()">Tentar de novo</button>
+    </div>
+  }
+</div>
+
+@if (denunciando(); as d) {
+  <app-denuncia-dialogo [postId]="d.id" (fechar)="denunciando.set(null)" />
+}

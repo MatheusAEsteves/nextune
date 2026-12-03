@@ -1,0 +1,111 @@
+<div class="rolavel">
+  <div class="container largo">
+    <h1 class="titulo-pagina">Publicar música</h1>
+    <p class="subtitulo">Envie um trecho marcante: é ele que vai aparecer no feed de quem ainda não te conhece.</p>
+
+    @if (auth.artista() === undefined) {
+      <p class="vazio">Carregando...</p>
+    } @else if (auth.artista() === null) {
+      <div class="cartao-ui bloqueio">
+        <app-icone nome="microfone" [tamanho]="36" />
+        <p>Para publicar músicas, ative primeiro o seu perfil de artista.</p>
+        <a class="btn btn-primario btn-pequeno" routerLink="/estudio">Quero ser artista</a>
+      </div>
+    } @else {
+      <div class="grade">
+        <form class="form" (ngSubmit)="publicar()">
+          <!-- arquivos: áreas grandes de clique -->
+          <div class="arquivos">
+            <label class="soltar" [class.preenchido]="!!previaCapa()" for="capa">
+              @if (previaCapa(); as url) {
+                <img [src]="url" alt="Prévia da capa" />
+                <span class="trocar">Trocar capa</span>
+              } @else {
+                <app-icone nome="enviar" [tamanho]="28" />
+                <strong>Capa</strong>
+                <small>jpg, png ou webp até 5 MB. Quadrada fica melhor.</small>
+              }
+              <input id="capa" type="file" hidden accept="image/jpeg,image/png,image/webp" (change)="escolherCapa($event)" />
+            </label>
+
+            <label class="soltar" [class.preenchido]="!!audio()" for="audio">
+              <span class="icone-audio"><app-icone nome="musica" [tamanho]="28" /></span>
+              @if (audio(); as a) {
+                <strong class="arquivo">{{ a.name }}</strong>
+                <small>Clique para trocar o áudio</small>
+              } @else {
+                <strong>Trecho de áudio</strong>
+                <small>mp3, wav, ogg, m4a, aac ou flac até 20 MB.</small>
+              }
+              <input id="audio" type="file" hidden accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" (change)="escolherAudio($event)" />
+            </label>
+          </div>
+          @if (erroCampos()['capa']) { <span class="erro">{{ erroCampos()['capa'] }}</span> }
+          @if (erroCampos()['audio']) { <span class="erro">{{ erroCampos()['audio'] }}</span> }
+
+          <div class="campo">
+            <label for="titulo">Título</label>
+            <input id="titulo" name="titulo" type="text" maxlength="150" placeholder="Nome da música" [(ngModel)]="titulo" />
+            @if (erroCampos()['titulo']) { <span class="erro">{{ erroCampos()['titulo'] }}</span> }
+          </div>
+
+          <div class="campo">
+            <label for="descricao">Descrição (opcional)</label>
+            <textarea id="descricao" name="descricao" rows="3" maxlength="5000" placeholder="Conte a história por trás da música"
+                      [(ngModel)]="descricao"></textarea>
+          </div>
+
+          <div class="campo">
+            <label for="link">Link da música completa</label>
+            <input id="link" name="link" type="url" maxlength="255" placeholder="https://open.spotify.com/track/..." [(ngModel)]="linkMusica" />
+            <span class="ajuda">Para onde o ouvinte vai ao tocar em "Completa" (Spotify, YouTube etc.).</span>
+            @if (erroCampos()['linkMusica']) { <span class="erro">{{ erroCampos()['linkMusica'] }}</span> }
+          </div>
+
+          <div class="campo">
+            <label>Gêneros <span class="contador">{{ generoIds().length }}/5</span></label>
+            <app-seletor-generos [generos]="generos()" [maximo]="5" [(selecionados)]="generoIds" />
+            @if (erroCampos()['generoIds']) { <span class="erro">{{ erroCampos()['generoIds'] }}</span> }
+          </div>
+
+          @if (erroGeral()) { <p class="erro" role="alert">{{ erroGeral() }}</p> }
+
+          <div class="linha">
+            <button class="btn btn-primario" type="submit" [disabled]="enviando()">
+              <app-icone nome="enviar" [tamanho]="18" />
+              {{ enviando() ? 'Enviando...' : 'Publicar' }}
+            </button>
+          </div>
+        </form>
+
+        <!-- prévia de como o card vai aparecer no feed -->
+        <aside class="previa-feed" aria-label="Prévia no feed">
+          <span class="previa-rotulo">Prévia no feed</span>
+          <div class="celular">
+            @if (previaCapa(); as url) {
+              <img class="celular-fundo" [src]="url" alt="" />
+              <img class="celular-capa" [src]="url" alt="" />
+            } @else {
+              <div class="celular-capa vazia"><app-icone nome="musica" [tamanho]="48" /></div>
+            }
+            <div class="celular-info">
+              <strong class="celular-artista">{{ auth.artista()?.nomeArtistico }}</strong>
+              <span class="celular-titulo">{{ titulo() || 'Título da música' }}</span>
+              @if (descricao()) { <span class="celular-desc">{{ descricao() }}</span> }
+              <div class="celular-generos">
+                @for (g of generos(); track g.id) {
+                  @if (generoIds().includes(g.id)) { <span>{{ g.nome }}</span> }
+                }
+              </div>
+            </div>
+            <div class="celular-acoes" aria-hidden="true">
+              <span><app-icone nome="coracao" [tamanho]="18" /></span>
+              <span><app-icone nome="comentario" [tamanho]="18" /></span>
+              <span><app-icone nome="salvar" [tamanho]="18" /></span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    }
+  </div>
+</div>

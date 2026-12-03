@@ -1,0 +1,59 @@
+:host { display: block; min-height: 100dvh; }
+.pagina {
+  min-height: 100dvh; padding: 2rem 1.5rem 7rem;
+  background: radial-gradient(800px 400px at 50% -10%, rgba(255, 59, 92, .2), transparent), var(--bg);
+}
+.painel { width: 100%; max-width: 980px; margin: 0 auto; animation: entrar .3s ease-out; }
+.marca { display: flex; align-items: center; gap: .6rem; font-weight: 800; font-size: 1.3rem; letter-spacing: -.03em; margin-bottom: 2.5rem; }
+.marca-icone { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--gradiente); color: #fff; }
+h1 { margin: 0 0 .5rem; font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 800; letter-spacing: -.04em; }
+.sub { color: var(--muted); line-height: 1.5; margin: 0 0 2rem; max-width: 56ch; }
+
+/* blocos coloridos de gênero (estilo "Navegar" do Spotify) */
+.blocos { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 1rem; }
+.bloco {
+  --cor: #e13300;
+  position: relative; overflow: hidden; aspect-ratio: 16 / 10; padding: 1rem; border-radius: 14px; text-align: left;
+  background: var(--cor); color: #fff; outline: 3px solid transparent; outline-offset: 3px;
+  transition: transform .15s, outline-color .15s, filter .15s;
+}
+.bloco:hover { transform: translateY(-3px); }
+.bloco:active { transform: scale(.97); }
+.bloco.ativo { outline-color: #fff; }
+.blocos:has(.ativo) .bloco:not(.ativo) { filter: saturate(.55) brightness(.75); }
+.nome { position: relative; z-index: 1; font-size: 1.2rem; font-weight: 800; letter-spacing: -.02em; }
+/* "disco" decorativo inclinado no canto, como as capas nas categorias do Spotify */
+.disco {
+  position: absolute; right: -18px; bottom: -18px; width: 80px; height: 80px; border-radius: 50%; transform: rotate(25deg);
+  background: radial-gradient(circle, rgba(255, 255, 255, .5) 0 12%, rgba(0, 0, 0, .35) 13% 100%);
+  box-shadow: -4px 4px 16px rgba(0, 0, 0, .35);
+}
+.check {
+  position: absolute; top: .6rem; right: .6rem; display: grid; place-items: center; width: 26px; height: 26px;
+  border-radius: 50%; background: #fff; color: var(--accent); font-weight: 900; font-size: .9rem;
+  transform: scale(0); transition: transform .2s cubic-bezier(.3, 1.6, .5, 1);
+}
+.bloco.ativo .check { transform: scale(1); }
+
+/* paleta que se repete a cada 10 gêneros */
+.bloco:nth-child(10n + 1) { --cor: #e8115b; }
+.bloco:nth-child(10n + 2) { --cor: #1e3264; }
+.bloco:nth-child(10n + 3) { --cor: #8400e7; }
+.bloco:nth-child(10n + 4) { --cor: #e13300; }
+.bloco:nth-child(10n + 5) { --cor: #148a08; }
+.bloco:nth-child(10n + 6) { --cor: #dc148c; }
+.bloco:nth-child(10n + 7) { --cor: #0d73ec; }
+.bloco:nth-child(10n + 8) { --cor: #ba5d07; }
+.bloco:nth-child(10n + 9) { --cor: #477d95; }
+.bloco:nth-child(10n + 10) { --cor: #af2896; }
+
+.erro { color: #ff7b8f; }
+
+.rodape {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1rem max(1.5rem, calc((100% - 980px) / 2));
+  background: rgba(8, 8, 11, .85); backdrop-filter: blur(14px); border-top: 1px solid var(--borda);
+}
+.contador { color: var(--muted); }
+.contador strong { color: var(--texto); }

@@ -1,0 +1,100 @@
+<div class="rolavel">
+  @if (auth.usuario(); as u) {
+    <header class="hero" [class.com-capa]="!!u.capaPerfil" [style.background-image]="api.fundoDeCapa(u.capaPerfil)">
+      <div class="acoes-capa">
+        <label class="btn-capa" [class.desabilitado]="enviandoCapa()">
+          <app-icone nome="editar" [tamanho]="16" />
+          {{ enviandoCapa() ? 'Enviando...' : u.capaPerfil ? 'Trocar capa' : 'Adicionar capa' }}
+          <input type="file" accept="image/jpeg,image/png,image/webp" hidden [disabled]="enviandoCapa()"
+                 (change)="escolherCapa($event)" />
+        </label>
+        @if (u.capaPerfil) {
+          <button type="button" class="btn-capa" [disabled]="enviandoCapa()" (click)="removerCapa()" title="Remover capa">
+            <app-icone nome="lixeira" [tamanho]="16" />
+          </button>
+        }
+      </div>
+
+      <!-- clicar na foto abre o seletor de arquivo -->
+      <label class="foto" [class.desabilitado]="enviandoFoto()" title="Trocar foto">
+        <app-avatar [nome]="u.nome" [foto]="u.fotoPerfil" [tamanho]="200" />
+        <span class="foto-sobreposicao">
+          <app-icone nome="editar" [tamanho]="32" />
+          {{ enviandoFoto() ? 'Enviando...' : 'Trocar foto' }}
+        </span>
+        <input type="file" accept="image/jpeg,image/png,image/webp" hidden [disabled]="enviandoFoto()"
+               (change)="escolherFoto($event)" />
+      </label>
+      <div class="hero-textos">
+        <span class="hero-rotulo">Perfil</span>
+        <h1>{{ u.nome }}</h1>
+        <p class="hero-meta">
+          <span>{{ u.email }}</span>
+          @if (seguindo.iniciada()) {
+            <span class="ponto"><strong>{{ seguindo.itens().length }}{{ seguindo.temMais() ? '+' : '' }}</strong> seguindo</span>
+          }
+        </p>
+        @if (u.bio) { <p class="bio">{{ u.bio }}</p> }
+      </div>
+    </header>
+
+    <div class="corpo">
+      <section>
+        <h2 class="secao-titulo">Artistas que sigo</h2>
+        <div class="artistas">
+          @for (a of seguindo.itens(); track a.id) {
+            <a class="artista" [routerLink]="['/artista', a.id]">
+              <app-avatar [nome]="a.nomeArtistico" [foto]="a.fotoPerfil" [tamanho]="120" />
+              <strong>{{ a.nomeArtistico }} @if (a.premium) { <app-selo-premium [tamanho]="15" /> }</strong>
+              <small>Artista</small>
+            </a>
+          }
+        </div>
+        @if (seguindo.iniciada() && seguindo.itens().length === 0 && !seguindo.erro()) {
+          <div class="vazio estado">
+            <app-icone nome="usuario" [tamanho]="36" />
+            <span>Você ainda não segue nenhum artista. Toque em <strong>+ Seguir</strong> no feed.</span>
+          </div>
+        }
+        @if (seguindo.temMais() && seguindo.iniciada() && seguindo.itens().length > 0) {
+          <button type="button" class="btn btn-secundario btn-pequeno mais" [disabled]="seguindo.carregando()"
+                  (click)="seguindo.carregarMais()">Carregar mais</button>
+        }
+        @if (seguindo.erro()) { <p class="erro">{{ seguindo.erro() }}</p> }
+      </section>
+
+      <aside class="lado">
+        <form class="cartao-ui form" (ngSubmit)="salvar()">
+          <h2 class="secao-titulo">Editar perfil</h2>
+          <div class="campo">
+            <label for="nome">Nome</label>
+            <input id="nome" name="nome" type="text" maxlength="150" [(ngModel)]="nome" />
+          </div>
+          <div class="campo">
+            <label for="bio">Bio</label>
+            <textarea id="bio" name="bio" rows="4" maxlength="2000" [(ngModel)]="bio"
+                      placeholder="Conte um pouco sobre você e o que gosta de ouvir"></textarea>
+          </div>
+          @if (erro()) { <p class="erro" role="alert">{{ erro() }}</p> }
+          @if (mensagem()) { <p class="ok" role="status">{{ mensagem() }}</p> }
+          <div class="linha">
+            <button class="btn btn-primario btn-pequeno" type="submit" [disabled]="salvando()">
+              {{ salvando() ? 'Salvando...' : 'Salvar alterações' }}
+            </button>
+            @if (u.fotoPerfil) {
+              <button type="button" class="btn btn-secundario btn-pequeno" [disabled]="enviandoFoto()"
+                      (click)="removerFoto()">Remover foto</button>
+            }
+          </div>
+        </form>
+
+        <nav class="atalhos" aria-label="Atalhos da conta">
+          <a routerLink="/onboarding"><app-icone nome="musica" [tamanho]="20" /><span>Meus gêneros favoritos</span></a>
+          <a routerLink="/estudio"><app-icone nome="microfone" [tamanho]="20" />
+            <span>{{ auth.artista() ? 'Meu estúdio de artista' : 'Quero ser artista' }}</span></a>
+          <a routerLink="/curtidas"><app-icone nome="coracao" [tamanho]="20" /><span>Músicas curtidas</span></a>
+        </nav>
+      </aside>
+    </div>
+  }
+</div>

@@ -1,0 +1,26 @@
+.topo { display: grid; justify-items: center; gap: .6rem; text-align: center; margin-bottom: 2.5rem; }
+.topo app-selo-premium { filter: drop-shadow(0 12px 30px rgba(255, 59, 92, .45)); }
+.rotulo { font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.topo h1 { margin: 0; font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 800; letter-spacing: -.04em; }
+.intro { margin: 0; color: var(--muted); max-width: 52ch; line-height: 1.55; }
+
+.grade { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 2rem; align-items: start; }
+.beneficios { display: grid; gap: 1rem; }
+.beneficios article { display: flex; gap: 1rem; padding: 1.25rem; border-radius: 16px; background: var(--surface); border: 1px solid var(--borda); }
+.beneficios h3 { margin: 0 0 .3rem; font-size: 1.1rem; }
+.beneficios p { margin: 0; color: var(--muted); line-height: 1.5; }
+.icone { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 14px; background: var(--surface-2); color: var(--accent); }
+
+.plano {
+  position: sticky; top: 1rem; display: grid; gap: .9rem; text-align: center; justify-items: center;
+  background: radial-gradient(circle at 50% 0%, rgba(255, 59, 92, .25), transparent 65%), var(--surface);
+}
+.plano .btn { width: 100%; justify-content: center; }
+.plano-nome { font-weight: 800; letter-spacing: -.01em; }
+.preco { margin: 0; font-size: 3rem; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+.preco small { font-size: 1rem; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.aviso { margin: 0; display: flex; gap: .4rem; align-items: center; font-size: .82rem; color: var(--muted); }
+.texto { margin: 0; color: var(--muted); font-size: .9rem; }
+.ativo { margin: 0; display: flex; gap: .4rem; align-items: center; font-weight: 700; color: #6ee7a0; }
+
+@media (max-width: 860px) { .grade { grid-template-columns: 1fr; } .plano { position: static; } }
