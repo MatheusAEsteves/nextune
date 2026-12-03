@@ -15,6 +15,12 @@
       <a routerLink="/salvos" routerLinkActive="ativo">
         <app-icone nome="salvar" /><span>Salvos</span>
       </a>
+      <a routerLink="/amigos" routerLinkActive="ativo">
+        <app-icone nome="amigos" /><span>Amigos</span>
+        @if (auth.pedidosDeAmizade() > 0) {
+          <b class="contador" [attr.aria-label]="auth.pedidosDeAmizade() + ' pedidos de amizade'">{{ auth.pedidosDeAmizade() }}</b>
+        }
+      </a>
     </nav>
 
     @if (auth.artista() !== undefined) {

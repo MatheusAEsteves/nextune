@@ -1,0 +1,58 @@
+<div class="rolavel">
+  @if (usuario(); as u) {
+    <header class="hero" [class.com-capa]="!!u.capaPerfil" [style.background-image]="api.fundoDeCapa(u.capaPerfil)">
+      <app-avatar class="hero-avatar" [nome]="u.nome" [foto]="u.fotoPerfil" [tamanho]="200" />
+      <div class="hero-textos">
+        <span class="hero-rotulo">Perfil</span>
+        <h1>{{ u.nome }}</h1>
+        @if (u.bio) { <p class="bio">{{ u.bio }}</p> }
+      </div>
+    </header>
+
+    <div class="barra-acoes">
+      @switch (amizade()?.status) {
+        @case ('NENHUM') {
+          <button type="button" class="btn btn-primario" [disabled]="ocupado()" (click)="adicionar()">
+            <app-icone nome="mais" [tamanho]="18" /> Adicionar amigo
+          </button>
+        }
+        @case ('PEDIDO_ENVIADO') {
+          <button type="button" class="btn btn-secundario" [disabled]="ocupado()" (click)="remover()">Pedido enviado · Cancelar</button>
+        }
+        @case ('PEDIDO_RECEBIDO') {
+          <button type="button" class="btn btn-primario" [disabled]="ocupado()" (click)="adicionar()">Aceitar pedido</button>
+          <button type="button" class="btn btn-secundario" [disabled]="ocupado()" (click)="remover()">Recusar</button>
+        }
+        @case ('AMIGOS') {
+          <button type="button" class="btn btn-secundario amigos" [disabled]="ocupado()" (click)="remover()" title="Desfazer amizade">
+            <app-icone nome="check" [tamanho]="18" /> Amigos
+          </button>
+        }
+      }
+      @if (erro()) { <span class="erro" role="alert">{{ erro() }}</span> }
+    </div>
+
+    <section class="secao-lista">
+      @if (amizade()?.status === 'AMIGOS') {
+        <h2 class="secao-titulo">Músicas que {{ primeiroNome() }} curtiu</h2>
+        <app-post-lista [posts]="curtidas.itens()" />
+        @if (curtidas.iniciada() && curtidas.itens().length === 0) {
+          <p class="vazio">{{ primeiroNome() }} ainda não curtiu nenhuma música.</p>
+        }
+        @if (curtidas.temMais() && curtidas.itens().length > 0) {
+          <button type="button" class="btn btn-secundario btn-pequeno mais" [disabled]="curtidas.carregando()"
+                  (click)="curtidas.carregarMais()">Carregar mais</button>
+        }
+      } @else if (amizade()) {
+        <div class="cartao-ui bloqueio">
+          <app-icone nome="amigos" [tamanho]="36" />
+          <p>Adicione {{ primeiroNome() }} como amigo para ver as músicas que curte.</p>
+        </div>
+      }
+    </section>
+  } @else if (erro()) {
+    <p class="vazio">{{ erro() }}</p>
+  } @else {
+    <p class="vazio">Carregando...</p>
+  }
+</div>

@@ -23,6 +23,11 @@ nav a.ativo::before {
   content: ''; position: absolute; left: 0; top: 22%; bottom: 22%; width: 3px;
   border-radius: 3px; background: var(--gradiente);
 }
+/* número de pedidos de amizade no item "Amigos" */
+.contador {
+  margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center;
+  font-size: .72rem; font-weight: 800; color: #fff; background: var(--gradiente);
+}
 .rodape { margin-top: auto; display: grid; gap: .15rem; padding-top: .75rem; border-top: 1px solid var(--borda); }
 .usuario { min-width: 0; color: var(--texto); }
 .nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -34,6 +39,7 @@ nav a.ativo::before {
 @media (max-width: 900px) {
   .layout { grid-template-columns: 76px 1fr; }
   .logo span, nav a span, .sair span, .nome, .grupo { display: none; }
+  .contador { position: absolute; top: 4px; right: 10px; min-width: 16px; height: 16px; font-size: .62rem; }
   .lateral { align-items: center; padding-inline: .5rem; }
   .logo { padding: 0; }
   nav a, .sair, .usuario { justify-content: center; padding-inline: 0; }

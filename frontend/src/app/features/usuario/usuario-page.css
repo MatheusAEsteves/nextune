@@ -1,0 +1,7 @@
+.hero { --hero-cor: #1f4a6b; }
+.hero-avatar { box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+.bio { margin: .25rem 0 0; max-width: 60ch; color: #d8d3dc; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.amigos app-icone { color: var(--accent); }
+.mais { margin-top: 1rem; }
+.bloqueio { display: grid; gap: .75rem; justify-items: center; text-align: center; padding: 2.5rem; color: var(--accent); }
+.bloqueio p { margin: 0; color: var(--muted); }

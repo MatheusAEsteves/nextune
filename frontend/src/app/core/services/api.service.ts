@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import {
-  Artista, ArtistaWrite, Comentario, Denuncia, DenunciaRequest, DenunciaStatus, Genero, Interacao,
+  Amigo, Artista, ArtistaWrite, Comentario, CurtidaDeAmigo, Denuncia, DenunciaRequest, DenunciaStatus, Genero, Interacao,
   InteracaoRequest, Pagina, PerfilUpdate, Post, PostUpdate, Preferencia, Seguidores, Usuario, UsuarioPublico,
 } from '../models/api.models';
 
@@ -134,6 +134,45 @@ export class ApiService {
   }
 
   // ----- feed e interações -----
+  // ----- amigos -----
+  amigos() {
+    return this.http.get<Amigo[]>(`${this.base}/amigos`);
+  }
+
+  pedidosDeAmizade() {
+    return this.http.get<Amigo[]>(`${this.base}/amigos/pedidos`);
+  }
+
+  pedidosEnviados() {
+    return this.http.get<Amigo[]>(`${this.base}/amigos/enviados`);
+  }
+
+  buscarPessoas(texto: string) {
+    return this.http.get<Amigo[]>(`${this.base}/amigos/buscar`, { params: { q: texto } });
+  }
+
+  amizade(usuarioId: string) {
+    return this.http.get<Amigo>(`${this.base}/amigos/${usuarioId}`);
+  }
+
+  /** Envia o pedido (ou aceita, se a outra pessoa já tinha pedido). */
+  adicionarAmigo(usuarioId: string) {
+    return this.http.put<Amigo>(`${this.base}/amigos/${usuarioId}`, null);
+  }
+
+  /** Desfaz a amizade, cancela o pedido enviado ou recusa o recebido. */
+  removerAmigo(usuarioId: string) {
+    return this.http.delete<void>(`${this.base}/amigos/${usuarioId}`);
+  }
+
+  curtidasDoAmigo(usuarioId: string, pagina: number) {
+    return this.http.get<Pagina<Post>>(`${this.base}/amigos/${usuarioId}/curtidas`, { params: this.pagina(pagina) });
+  }
+
+  amigosQueCurtiram(postIds: string[]) {
+    return this.http.get<CurtidaDeAmigo[]>(`${this.base}/amigos/curtiram`, { params: { posts: postIds.join(',') } });
+  }
+
   feed(limite: number, excluir: string[], aba: AbaFeed = 'para-voce') {
     let params = new HttpParams().set('aba', aba).set('limite', limite);
     if (excluir.length > 0) params = params.set('excluir', excluir.join(','));

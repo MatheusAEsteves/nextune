@@ -46,6 +46,14 @@ export const routes: Routes = [
         loadComponent: () => import('./features/artista/artista-page').then((m) => m.ArtistaPage),
       },
       {
+        path: 'amigos',
+        loadComponent: () => import('./features/amigos/amigos-page').then((m) => m.AmigosPage),
+      },
+      {
+        path: 'usuario/:id',
+        loadComponent: () => import('./features/usuario/usuario-page').then((m) => m.UsuarioPage),
+      },
+      {
         path: 'perfil',
         loadComponent: () => import('./features/perfil/perfil-page').then((m) => m.PerfilPage),
       },

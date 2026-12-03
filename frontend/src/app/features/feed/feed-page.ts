@@ -4,9 +4,10 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
-import { InteracaoRequest, Post, Seguidores } from '../../core/models/api.models';
+import { CurtidaDeAmigo, InteracaoRequest, Post, Seguidores } from '../../core/models/api.models';
 import { AbaFeed, ApiService } from '../../core/services/api.service';
 import { mensagemDeErro } from '../../core/util/erros';
+import { Avatar } from '../../shared/components/avatar';
 import { ComentariosPainel } from '../../shared/components/comentarios-painel';
 import { DenunciaDialogo } from '../../shared/components/denuncia-dialogo';
 import { Icone } from '../../shared/components/icone';
@@ -23,7 +24,7 @@ const FRACAO_VISIVEL = 0.6; // o card vira o "ativo" quando 60% dele aparece
  */
 @Component({
   selector: 'app-feed-page',
-  imports: [Icone, RouterLink, ComentariosPainel, DenunciaDialogo],
+  imports: [Icone, Avatar, RouterLink, ComentariosPainel, DenunciaDialogo],
   templateUrl: './feed-page.html',
   styleUrl: './feed-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,6 +37,8 @@ export class FeedPage implements OnInit, OnDestroy {
   private readonly cards = viewChildren<ElementRef<HTMLElement>>('card');
 
   protected readonly posts = signal<Post[]>([]);
+  /** Amigos que curtiram cada post (postId -> amigos), para o selo "Fulano curtiu". */
+  protected readonly amigosCurtiram = signal<Record<string, CurtidaDeAmigo[]>>({});
   protected readonly indiceAtivo = signal(0);
   protected readonly carregando = signal(false);
   protected readonly fim = signal(false);
@@ -112,6 +115,7 @@ export class FeedPage implements OnInit, OnDestroy {
       const unicos = novos.filter((p) => !existentes.has(p.id));
       if (unicos.length === 0) this.fim.set(true);
       this.posts.update((lista) => [...lista, ...unicos]);
+      void this.carregarAmigosQueCurtiram(unicos);
     } catch (e) {
       this.erro.set(mensagemDeErro(e).geral);
     } finally {
@@ -137,6 +141,27 @@ export class FeedPage implements OnInit, OnDestroy {
   }
 
   /** Nas abas de navegação a música pode já ter sido curtida/salva: busca o estado real uma vez. */
+  /** Busca, de uma vez para o lote todo, quais amigos curtiram cada música. */
+  private async carregarAmigosQueCurtiram(posts: Post[]): Promise<void> {
+    if (posts.length === 0) return;
+    try {
+      const curtidas = await firstValueFrom(this.api.amigosQueCurtiram(posts.map((p) => p.id)));
+      const porPost: Record<string, CurtidaDeAmigo[]> = {};
+      for (const c of curtidas) (porPost[c.postId] ??= []).push(c);
+      this.amigosCurtiram.update((m) => ({ ...m, ...porPost }));
+    } catch {
+      // o selo é só um extra: se falhar, o feed segue normal
+    }
+  }
+
+  /** "Ana curtiu", "Ana e Bruno curtiram" ou "Ana e mais 3 amigos curtiram" (só o primeiro nome). */
+  protected textoAmigos(amigos: CurtidaDeAmigo[]): string {
+    const nomes = amigos.map((a) => a.nome.split(' ')[0]);
+    if (nomes.length === 1) return `${nomes[0]} curtiu`;
+    if (nomes.length === 2) return `${nomes[0]} e ${nomes[1]} curtiram`;
+    return `${nomes[0]} e mais ${nomes.length - 1} amigos curtiram`;
+  }
+
   private async carregarEstado(post: Post): Promise<void> {
     if (this.aba() === 'para-voce' || this.estadoCarregado.has(post.id)) return;
     this.estadoCarregado.add(post.id);

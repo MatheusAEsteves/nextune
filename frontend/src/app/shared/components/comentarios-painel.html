@@ -10,10 +10,12 @@
 <div class="lista">
   @for (c of lista.itens(); track c.id) {
     <article class="comentario">
-      <app-avatar [nome]="c.autor.nome" [foto]="c.autor.fotoPerfil" [tamanho]="36" />
+      <a [routerLink]="linkAutor(c)" class="link-autor" [attr.aria-label]="'Perfil de ' + c.autor.nome">
+        <app-avatar [nome]="c.autor.nome" [foto]="c.autor.fotoPerfil" [tamanho]="36" />
+      </a>
       <div class="corpo">
         <div class="cabecalho">
-          <strong>{{ c.autor.nome }}</strong>
+          <a [routerLink]="linkAutor(c)" class="link-autor"><strong>{{ c.autor.nome }}</strong></a>
           <span class="data">{{ tempo(c.dataComentario) }}</span>
         </div>
         <p>{{ c.conteudo }}</p>
