@@ -12,10 +12,11 @@ public final class ArtistaMapper {
         return new ArtistaResponse(
                 a.getId(), a.getUsuario().getId(), a.getNomeArtistico(),
                 a.getInstagramUrl(), a.getSpotifyUrl(), a.getYoutubeUrl(),
-                a.getUsuario().getFotoPerfil(), a.getUsuario().getCapaPerfil());
+                a.getUsuario().getFotoPerfil(), a.getUsuario().getCapaPerfil(),
+                a.isPremium(), a.getPremiumDesde());
     }
 
     public static ArtistaResumoResponse toResumo(ArtistaModel a) {
-        return new ArtistaResumoResponse(a.getId(), a.getNomeArtistico());
+        return new ArtistaResumoResponse(a.getId(), a.getNomeArtistico(), a.isPremium());
     }
 }

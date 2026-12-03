@@ -14,7 +14,9 @@
         <span class="hero-rotulo">Trecho de música</span>
         <h1>{{ p.titulo }}</h1>
         <p class="hero-meta">
-          <a class="artista" [routerLink]="['/artista', p.artista.id]">{{ p.artista.nomeArtistico }}</a>
+          <a class="artista" [routerLink]="['/artista', p.artista.id]" (click)="api.registrarEvento('PERFIL', { postId: p.id })">
+            {{ p.artista.nomeArtistico }}@if (p.artista.premium) { <app-selo-premium [tamanho]="16" /> }
+          </a>
           <span class="ponto">{{ nomesGeneros(p) }}</span>
           <span class="ponto">{{ totalCurtidas() }} {{ totalCurtidas() === 1 ? 'curtida' : 'curtidas' }}</span>
           <span class="ponto">{{ totalComentarios() }} {{ totalComentarios() === 1 ? 'comentário' : 'comentários' }}</span>
@@ -35,7 +37,8 @@
               aria-label="Salvar" title="Salvar" (click)="alternarSalvo()">
         <app-icone nome="salvar" [tamanho]="26" [preenchido]="salvo()" />
       </button>
-      <a class="btn btn-secundario btn-pequeno" [href]="p.linkMusica" target="_blank" rel="noopener noreferrer">
+      <a class="btn btn-secundario btn-pequeno" [href]="p.linkMusica" target="_blank" rel="noopener noreferrer"
+         (click)="api.registrarEvento('MUSICA_COMPLETA', { postId: p.id })">
         <app-icone nome="link" [tamanho]="16" /> Ouvir completa
       </a>
 

@@ -11,7 +11,7 @@
               [attr.aria-selected]="aba() === a.valor" (click)="trocarAba(a.valor)">{{ a.rotulo }}</button>
     }
   </nav>
-  <div class="feed" role="feed" aria-label="Feed de músicas">
+  <div class="feed" role="feed" aria-label="Feed de músicas" [class.travado]="travado() > 0">
     @for (post of posts(); track post.id; let i = $index) {
       @let curtido = !!curtidos()[post.id];
       @let salvo = !!salvos()[post.id];
@@ -46,8 +46,10 @@
               </div>
             }
             <div class="linha-artista">
-              <a class="artista" [routerLink]="['/artista', post.artista.id]" (click)="$event.stopPropagation()">
+              <a class="artista" [routerLink]="['/artista', post.artista.id]"
+                 (click)="$event.stopPropagation(); api.registrarEvento('PERFIL', { postId: post.id })">
                 {{ post.artista.nomeArtistico }}
+                @if (post.artista.premium) { <app-selo-premium [tamanho]="18" /> }
               </a>
               <button type="button" class="seguir" [class.ativo]="estaSeguindo(post)"
                       (click)="alternarSeguir($event, post)">
@@ -88,6 +90,7 @@
             <span>Salvar</span>
           </button>
           <a class="acao" [href]="post.linkMusica" target="_blank" rel="noopener noreferrer"
+             (click)="api.registrarEvento('MUSICA_COMPLETA', { postId: post.id })"
              aria-label="Ouvir a música completa">
             <span class="bolha"><app-icone nome="link" /></span>
             <span>Completa</span>
@@ -107,6 +110,31 @@
           </a>
         </div>
       </section>
+
+      <!-- a cada 10 músicas, um anúncio do Premium (quem já é Premium não vê) -->
+      @if ((i + 1) % 10 === 0 && mostrarAnuncios()) {
+        <section class="item anuncio" #anuncio data-anuncio="sim" [attr.data-depois]="i" aria-label="Anúncio do Nextune Premium">
+          <div class="cartao-anuncio">
+            <span class="rotulo-anuncio">Anúncio</span>
+            <app-selo-premium [tamanho]="76" />
+            <h2>Nextune <span class="gradiente-texto">Premium</span><br />para artistas</h2>
+            <ul>
+              <li><app-icone nome="check" [tamanho]="18" /> Selo de verificado no seu nome</li>
+              <li><app-icone nome="check" [tamanho]="18" /> Suas músicas recomendadas para mais gente</li>
+              <li><app-icone nome="check" [tamanho]="18" /> Estatísticas: quem viu, quem foi ao seu perfil e cliques no Spotify e YouTube</li>
+            </ul>
+            <p class="preco">R$ 4,99<small>/mês</small></p>
+            <a class="btn btn-primario" routerLink="/premium">Conhecer o Premium</a>
+            <small class="continuar">
+              @if (travado() > 0 && anuncioAtivo() === i) {
+                Você pode continuar em {{ travado() }}s
+              } @else {
+                Role para continuar ouvindo
+              }
+            </small>
+          </div>
+        </section>
+      }
     }
 
     @if (posts().length === 0 && carregando()) {
@@ -131,11 +159,11 @@
 
   <div class="navegacao">
     <button type="button" class="nav" aria-label="Música anterior"
-            [disabled]="indiceAtivo() === 0" (click)="irPara(indiceAtivo() - 1)">
+            [disabled]="travado() > 0 || (anuncioAtivo() === null && indiceAtivo() === 0)" (click)="irParaAnterior()">
       <app-icone nome="cima" />
     </button>
     <button type="button" class="nav" aria-label="Próxima música"
-            [disabled]="indiceAtivo() >= posts().length - 1" (click)="irPara(indiceAtivo() + 1)">
+            [disabled]="travado() > 0 || (anuncioAtivo() === null && indiceAtivo() >= posts().length - 1)" (click)="irParaProximo()">
       <app-icone nome="baixo" />
     </button>
   </div>

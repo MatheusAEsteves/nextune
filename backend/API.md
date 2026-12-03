@@ -61,6 +61,8 @@ Base: `http://localhost:8080`. JSON em UTF-8. Ids são UUID (gêneros usam núme
 | `GET /artistas/me` | Meu perfil de artista (404 se ainda não é artista) |
 | `PUT /artistas/me` | Mesmos campos, todos opcionais |
 | `GET /artistas/{id}` | Perfil do artista |
+| `POST /artistas/me/premium` | Assina o Premium (demonstração: R$ 4,99/mês, nada é cobrado). Devolve o artista com `premium: true` |
+| `DELETE /artistas/me/premium` | Cancela o Premium |
 | `GET /artistas/{id}/posts` | Músicas do artista (paginado) |
 | `GET /artistas/me/posts` | Minhas músicas (paginado) |
 | `PUT /artistas/{id}/seguir` | Seguir (204, idempotente) |
@@ -109,6 +111,15 @@ Um `POST /interacoes` só com `postId` registra o post como "visto".
 | `POST /posts/{postId}/comentarios` | Body: `{conteudo}` |
 | `GET /posts/{postId}/comentarios` | Mais recentes primeiro (paginado) |
 | `DELETE /comentarios/{id}` | Autor ou ADMIN (204) |
+
+### Premium e estatísticas
+Artista Premium ganha selo de verificado (`premium: true` em `ArtistaResponse` e em `post.artista`), peso 1,5x na
+recomendação do "Para você" e estatísticas detalhadas.
+
+| Método e rota | Descrição |
+|---|---|
+| `POST /eventos` | Registra um clique: `{tipo, postId}` para `PERFIL` (foi da música ao perfil) e `MUSICA_COMPLETA`; `{tipo, artistaId}` para `SPOTIFY`, `YOUTUBE` e `INSTAGRAM`. 204. Cliques do próprio artista não contam |
+| `GET /artistas/me/estatisticas` | Só Premium (403 para os demais). `{ totais, musicas[], ultimosDias[] }`: visualizações, tempo médio ouvido, curtidas, salvos, pulos, comentários, visitas ao perfil e taxa de conversão, cliques por link, seguidores; os mesmos números por música; visualizações dos últimos 14 dias |
 
 ### Amigos
 Qualquer usuário pode adicionar outro (artista ou não). `status` = `NENHUM`, `PEDIDO_ENVIADO` (eu pedi), `PEDIDO_RECEBIDO` (ele pediu) ou `AMIGOS`.

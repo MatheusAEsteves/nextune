@@ -1,5 +1,6 @@
 package com.nextune.artista.dto;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 public record ArtistaResponse(
@@ -10,4 +11,6 @@ public record ArtistaResponse(
         String spotifyUrl,
         String youtubeUrl,
         String fotoPerfil,   // foto e capa vêm do usuário dono do perfil de artista
-        String capaPerfil) {}
+        String capaPerfil,
+        boolean premium,
+        LocalDateTime premiumDesde) {}

@@ -1,0 +1,103 @@
+<div class="rolavel">
+  <div class="container largo">
+    <header class="topo">
+      <div>
+        <span class="rotulo"><app-selo-premium [tamanho]="18" /> Premium</span>
+        <h1 class="titulo-pagina">Estatísticas</h1>
+        <p class="subtitulo">Como as suas músicas estão indo no Nextune.</p>
+      </div>
+      <a class="btn btn-secundario btn-pequeno" routerLink="/estudio">Voltar ao estúdio</a>
+    </header>
+
+    @if (auth.artista() === undefined) {
+      <p class="vazio">Carregando...</p>
+    } @else if (!auth.artista()?.premium) {
+      <div class="cartao-ui bloqueio">
+        <app-selo-premium [tamanho]="56" />
+        <h2>Estatísticas detalhadas são do Premium</h2>
+        <p>Veja quantas pessoas ouviram cada música, quantas foram para o seu perfil e os cliques no Spotify e YouTube.</p>
+        <a class="btn btn-primario" routerLink="/premium">Conhecer o Premium · R$ 4,99/mês</a>
+      </div>
+    } @else if (erro()) {
+      <p class="vazio aviso-erro">{{ erro() }}</p>
+    } @else if (dados(); as d) {
+      <!-- números principais -->
+      <section class="cartoes">
+        <div class="cartao destaque">
+          <span>Visualizações</span><strong>{{ d.totais.visualizacoes | number }}</strong>
+          <small>pessoas que viram suas músicas no feed</small>
+        </div>
+        <div class="cartao destaque">
+          <span>Foram ao seu perfil</span><strong>{{ d.totais.visitasAoPerfil | number }}</strong>
+          <small>conversão de {{ d.totais.taxaDeConversao | percent: '1.0-1' }} das visualizações</small>
+        </div>
+        <div class="cartao">
+          <span>Tempo médio ouvido</span><strong>{{ segundos(d.totais.mediaSegundosOuvidos) }}</strong>
+          <small>por visualização</small>
+        </div>
+        <div class="cartao"><span>Seguidores</span><strong>{{ d.totais.seguidores | number }}</strong></div>
+        <div class="cartao"><span>Curtidas</span><strong>{{ d.totais.curtidas | number }}</strong></div>
+        <div class="cartao"><span>Salvos</span><strong>{{ d.totais.salvos | number }}</strong></div>
+        <div class="cartao"><span>Comentários</span><strong>{{ d.totais.comentarios | number }}</strong></div>
+        <div class="cartao"><span>Pularam</span><strong>{{ d.totais.pulos | number }}</strong></div>
+      </section>
+
+      <!-- cliques para fora -->
+      <h2 class="secao-titulo">Cliques nos seus links</h2>
+      <section class="cartoes links">
+        <div class="cartao"><span>Música completa</span><strong>{{ d.totais.cliquesMusicaCompleta | number }}</strong></div>
+        <div class="cartao"><span>Spotify</span><strong>{{ d.totais.cliquesSpotify | number }}</strong></div>
+        <div class="cartao"><span>YouTube</span><strong>{{ d.totais.cliquesYoutube | number }}</strong></div>
+        <div class="cartao"><span>Instagram</span><strong>{{ d.totais.cliquesInstagram | number }}</strong></div>
+      </section>
+
+      <!-- gráfico: visualizações por dia -->
+      <h2 class="secao-titulo">Visualizações nos últimos 14 dias</h2>
+      <section class="cartao-ui grafico" aria-label="Visualizações por dia">
+        @for (dia of d.ultimosDias; track dia.dia) {
+          <div class="coluna" [title]="diaCurto(dia.dia) + ': ' + dia.visualizacoes + ' visualizações'">
+            <span class="valor">{{ dia.visualizacoes || '' }}</span>
+            <div class="barra" [style.height.%]="(dia.visualizacoes / maximoDia()) * 100"></div>
+            <span class="dia">{{ diaCurto(dia.dia) }}</span>
+          </div>
+        }
+      </section>
+
+      <!-- por música -->
+      <h2 class="secao-titulo">Por música</h2>
+      <div class="tabela-rolavel">
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th>Música</th><th>Visualizações</th><th>Tempo médio</th><th>Curtidas</th><th>Salvos</th>
+              <th>Pularam</th><th>Comentários</th><th>Foram ao perfil</th><th>Ouvir completa</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (m of d.musicas; track m.id) {
+              <tr>
+                <td>
+                  <a class="musica" [routerLink]="['/post', m.id]">
+                    <img [src]="api.midiaUrl(m.capa)" alt="" loading="lazy" /><span>{{ m.titulo }}</span>
+                  </a>
+                </td>
+                <td>{{ m.visualizacoes | number }}</td>
+                <td>{{ segundos(m.mediaSegundosOuvidos) }}</td>
+                <td>{{ m.curtidas | number }}</td>
+                <td>{{ m.salvos | number }}</td>
+                <td>{{ m.pulos | number }}</td>
+                <td>{{ m.comentarios | number }}</td>
+                <td>{{ m.visitasAoPerfil | number }}</td>
+                <td>{{ m.cliquesMusicaCompleta | number }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="9" class="vazio">Você ainda não publicou músicas.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="vazio">Carregando estatísticas...</p>
+    }
+  </div>
+</div>

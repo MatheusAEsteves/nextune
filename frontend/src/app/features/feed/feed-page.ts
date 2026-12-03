@@ -1,13 +1,15 @@
 import {
   ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit,
-  effect, inject, signal, viewChild, viewChildren,
+  computed, effect, inject, signal, viewChild, viewChildren,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { CurtidaDeAmigo, InteracaoRequest, Post, Seguidores } from '../../core/models/api.models';
 import { AbaFeed, ApiService } from '../../core/services/api.service';
+import { AuthService } from '../../core/services/auth.service';
 import { mensagemDeErro } from '../../core/util/erros';
 import { Avatar } from '../../shared/components/avatar';
+import { SeloPremium } from '../../shared/components/selo-premium';
 import { ComentariosPainel } from '../../shared/components/comentarios-painel';
 import { DenunciaDialogo } from '../../shared/components/denuncia-dialogo';
 import { Icone } from '../../shared/components/icone';
@@ -17,6 +19,7 @@ const CARREGAR_QUANDO_FALTAREM = 3;
 const FRACAO_CONSIDERADA_OUVIDA = 0.8; // ouviu 80% e saiu = não conta como "pulou"
 const JANELA_EXCLUIR = 100; // ids da fila enviados em ?excluir= (a API aceita até 200)
 const FRACAO_VISIVEL = 0.6; // o card vira o "ativo" quando 60% dele aparece
+const SEGUNDOS_ANUNCIO = 4; // o anúncio segura a rolagem por esse tempo na primeira vez que aparece
 
 /**
  * Feed vertical estilo TikTok. A rolagem usa scroll-snap (um card por vez); um IntersectionObserver
@@ -24,7 +27,7 @@ const FRACAO_VISIVEL = 0.6; // o card vira o "ativo" quando 60% dele aparece
  */
 @Component({
   selector: 'app-feed-page',
-  imports: [Icone, Avatar, RouterLink, ComentariosPainel, DenunciaDialogo],
+  imports: [Icone, Avatar, SeloPremium, RouterLink, ComentariosPainel, DenunciaDialogo],
   templateUrl: './feed-page.html',
   styleUrl: './feed-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,9 +35,19 @@ const FRACAO_VISIVEL = 0.6; // o card vira o "ativo" quando 60% dele aparece
 })
 export class FeedPage implements OnInit, OnDestroy {
   protected readonly api = inject(ApiService);
+  private readonly auth = inject(AuthService);
+  /** Anúncio do Premium a cada 10 músicas, menos para quem já é artista Premium. */
+  protected readonly mostrarAnuncios = computed(() => !this.auth.artista()?.premium);
+  /** Anúncio na tela (índice do post que vem antes dele) ou null. */
+  protected readonly anuncioAtivo = signal<number | null>(null);
+  /** Segundos que faltam para liberar a rolagem no anúncio (0 = livre). */
+  protected readonly travado = signal(0);
+  private readonly anunciosVistos = new Set<number>();
+  private cronometroAnuncio?: ReturnType<typeof setInterval>;
 
   private readonly audioRef = viewChild.required<ElementRef<HTMLAudioElement>>('audio');
   private readonly cards = viewChildren<ElementRef<HTMLElement>>('card');
+  private readonly anuncios = viewChildren<ElementRef<HTMLElement>>('anuncio');
 
   protected readonly posts = signal<Post[]>([]);
   /** Amigos que curtiram cada post (postId -> amigos), para o selo "Fulano curtiu". */
@@ -77,7 +90,9 @@ export class FeedPage implements OnInit, OnDestroy {
       (entradas) => {
         for (const e of entradas) {
           if (e.isIntersecting && e.intersectionRatio >= FRACAO_VISIVEL) {
-            this.ativar(Number((e.target as HTMLElement).dataset['indice']));
+            const alvo = e.target as HTMLElement;
+            if (alvo.dataset['anuncio']) this.mostrarAnuncio(Number(alvo.dataset['depois']), alvo);
+            else this.ativar(Number(alvo.dataset['indice']));
           }
         }
       },
@@ -87,6 +102,7 @@ export class FeedPage implements OnInit, OnDestroy {
     // Cards novos (lotes seguintes) passam a ser observados; observar de novo o mesmo elemento é inofensivo.
     effect(() => {
       for (const card of this.cards()) this.observador.observe(card.nativeElement);
+      for (const anuncio of this.anuncios()) this.observador.observe(anuncio.nativeElement);
     });
   }
 
@@ -96,6 +112,7 @@ export class FeedPage implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.observador.disconnect();
+    clearInterval(this.cronometroAnuncio);
     this.encerrarAtual(); // registra o card que estava na tela ao sair do feed
     this.audioRef().nativeElement.pause();
     this.proximo = null;
@@ -182,6 +199,7 @@ export class FeedPage implements OnInit, OnDestroy {
   private ativar(indice: number): void {
     const post = this.posts()[indice];
     if (!post || post.id === this.idAtivo) return;
+    this.anuncioAtivo.set(null);
 
     this.encerrarAtual();
     this.idAtivo = post.id;
@@ -193,6 +211,56 @@ export class FeedPage implements OnInit, OnDestroy {
     void this.carregarEstado(post);
 
     if (indice >= this.posts().length - CARREGAR_QUANDO_FALTAREM) void this.carregarMais();
+  }
+
+  /** Anúncio na tela: encerra a música que estava tocando (a próxima volta a tocar ao rolar). */
+  private mostrarAnuncio(depois: number, elemento: HTMLElement): void {
+    this.anuncioAtivo.set(depois);
+    if (this.idAtivo !== null) {
+      this.encerrarAtual();
+      this.idAtivo = null;
+      this.audioRef().nativeElement.pause();
+    }
+    // Na primeira vez, para exatamente no anúncio (mesmo com o embalo da rolagem) e segura uns segundos.
+    if (this.anunciosVistos.has(depois)) return;
+    this.anunciosVistos.add(depois);
+    elemento.scrollIntoView({ block: 'center' });
+    this.travado.set(SEGUNDOS_ANUNCIO);
+    clearInterval(this.cronometroAnuncio);
+    this.cronometroAnuncio = setInterval(() => {
+      this.travado.update((s) => s - 1);
+      if (this.travado() <= 0) clearInterval(this.cronometroAnuncio);
+    }, 1000);
+  }
+
+  /** Há anúncio logo depois do post deste índice? (a cada 10 músicas) */
+  private temAnuncioDepois(indice: number): boolean {
+    return this.mostrarAnuncios() && indice >= 0 && (indice + 1) % 10 === 0 && indice < this.posts().length;
+  }
+
+  private irParaAnuncio(depois: number): void {
+    this.anuncios()
+      .find((a) => a.nativeElement.dataset['depois'] === String(depois))
+      ?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  /** Setas e teclado: próximo/anterior passando também pelos anúncios. */
+  protected irParaProximo(): void {
+    if (this.travado() > 0) return;
+    const anuncio = this.anuncioAtivo();
+    if (anuncio !== null) return this.irPara(anuncio + 1);
+    const i = this.indiceAtivo();
+    if (this.temAnuncioDepois(i)) return this.irParaAnuncio(i);
+    this.irPara(i + 1);
+  }
+
+  protected irParaAnterior(): void {
+    if (this.travado() > 0) return;
+    const anuncio = this.anuncioAtivo();
+    if (anuncio !== null) return this.irPara(anuncio);
+    const i = this.indiceAtivo();
+    if (this.temAnuncioDepois(i - 1)) return this.irParaAnuncio(i - 1);
+    this.irPara(i - 1);
   }
 
   private tocar(post: Post): void {
@@ -359,15 +427,16 @@ export class FeedPage implements OnInit, OnDestroy {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (this.denunciando()) return; // a janela de denúncia cuida do próprio teclado
 
+    if (this.anuncioAtivo() !== null && e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; // no anúncio só navega
     const post = this.posts()[this.indiceAtivo()];
     switch (e.key) {
       case 'ArrowDown':
         e.preventDefault();
-        this.irPara(this.indiceAtivo() + 1);
+        this.irParaProximo();
         break;
       case 'ArrowUp':
         e.preventDefault();
-        this.irPara(this.indiceAtivo() - 1);
+        this.irParaAnterior();
         break;
       case ' ':
         if (alvo?.closest('button, a')) return; // espaço em botão já é um clique

@@ -9,13 +9,14 @@ import { mensagemDeErro } from '../../core/util/erros';
 import { ListaPaginada } from '../../core/util/lista-paginada';
 import { urlValida } from '../../core/util/validacoes';
 import { Icone } from '../../shared/components/icone';
+import { SeloPremium } from '../../shared/components/selo-premium';
 import { PostLista } from '../../shared/components/post-lista';
 import { NgTemplateOutlet } from '@angular/common';
 
 /** Quem ainda não é artista vê o formulário de ativação; quem já é edita o perfil e vê as próprias músicas. */
 @Component({
   selector: 'app-estudio-page',
-  imports: [FormsModule, RouterLink, Icone, PostLista, NgTemplateOutlet],
+  imports: [FormsModule, RouterLink, Icone, SeloPremium, PostLista, NgTemplateOutlet],
   templateUrl: './estudio-page.html',
   styleUrl: './estudio-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

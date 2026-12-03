@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { Post } from '../../core/models/api.models';
 import { ApiService } from '../../core/services/api.service';
 import { Icone } from './icone';
+import { SeloPremium } from './selo-premium';
 
 /**
  * Lista de faixas no estilo Spotify: #, capa, título/artista, gêneros, curtidas e comentários.
@@ -10,7 +11,7 @@ import { Icone } from './icone';
  */
 @Component({
   selector: 'app-post-lista',
-  imports: [RouterLink, Icone],
+  imports: [RouterLink, Icone, SeloPremium],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="lista" role="list">
@@ -40,7 +41,9 @@ import { Icone } from './icone';
             <img [src]="api.midiaUrl(p.capa)" alt="" loading="lazy" />
             <span class="textos">
               <strong>{{ p.titulo }}</strong>
-              @if (mostrarArtista()) { <small>{{ p.artista.nomeArtistico }}</small> }
+              @if (mostrarArtista()) {
+                <small>{{ p.artista.nomeArtistico }} @if (p.artista.premium) { <app-selo-premium [tamanho]="13" /> }</small>
+              }
             </span>
           </a>
 

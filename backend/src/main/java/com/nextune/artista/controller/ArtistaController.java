@@ -41,6 +41,17 @@ public class ArtistaController {
         return artistaService.atualizar(usuarioLogado.id(), req);
     }
 
+    /** Assina o Premium (demonstração: R$ 4,99/mês, mas nada é cobrado). */
+    @PostMapping("/me/premium")
+    public ArtistaResponse assinarPremium() {
+        return artistaService.assinarPremium(usuarioLogado.id());
+    }
+
+    @DeleteMapping("/me/premium")
+    public ArtistaResponse cancelarPremium() {
+        return artistaService.cancelarPremium(usuarioLogado.id());
+    }
+
     @GetMapping("/{id}")
     public ArtistaResponse buscar(@PathVariable UUID id) {
         return artistaService.buscarPorId(id);

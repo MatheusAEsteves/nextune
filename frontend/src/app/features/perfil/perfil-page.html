@@ -45,7 +45,7 @@
           @for (a of seguindo.itens(); track a.id) {
             <a class="artista" [routerLink]="['/artista', a.id]">
               <app-avatar [nome]="a.nomeArtistico" [foto]="a.fotoPerfil" [tamanho]="120" />
-              <strong>{{ a.nomeArtistico }}</strong>
+              <strong>{{ a.nomeArtistico }} @if (a.premium) { <app-selo-premium [tamanho]="15" /> }</strong>
               <small>Artista</small>
             </a>
           }

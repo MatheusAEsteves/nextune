@@ -5,7 +5,7 @@
   mask-image: linear-gradient(to bottom, #000 25%, transparent 72%);
 }
 .hero-capa { width: 232px; height: 232px; }
-.artista { color: var(--texto); font-weight: 700; text-decoration: none; }
+.artista { display: inline-flex; align-items: center; gap: .3rem; color: var(--texto); font-weight: 700; text-decoration: none; }
 .artista:hover { text-decoration: underline; }
 
 .icone-acao { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--muted); transition: color .15s, transform .12s; }

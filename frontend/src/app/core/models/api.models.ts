@@ -18,6 +18,7 @@ export interface Usuario {
 export interface ArtistaResumo {
   id: string;
   nomeArtistico: string;
+  premium: boolean; // mostra o selo de verificado
 }
 
 export interface Post {
@@ -86,6 +87,43 @@ export interface Artista {
   youtubeUrl: string | null;
   fotoPerfil: string | null; // do usuário dono do perfil de artista
   capaPerfil: string | null;
+  premium: boolean;
+  premiumDesde: string | null;
+}
+
+/** Cliques que viram estatística para o artista (POST /eventos). */
+export type TipoEvento = 'PERFIL' | 'MUSICA_COMPLETA' | 'SPOTIFY' | 'YOUTUBE' | 'INSTAGRAM';
+
+export interface Estatisticas {
+  totais: {
+    visualizacoes: number;
+    curtidas: number;
+    salvos: number;
+    pulos: number;
+    comentarios: number;
+    mediaSegundosOuvidos: number;
+    visitasAoPerfil: number;
+    taxaDeConversao: number; // 0 a 1
+    cliquesMusicaCompleta: number;
+    cliquesSpotify: number;
+    cliquesYoutube: number;
+    cliquesInstagram: number;
+    seguidores: number;
+  };
+  musicas: {
+    id: string;
+    titulo: string;
+    capa: string;
+    visualizacoes: number;
+    curtidas: number;
+    salvos: number;
+    pulos: number;
+    mediaSegundosOuvidos: number;
+    comentarios: number;
+    visitasAoPerfil: number;
+    cliquesMusicaCompleta: number;
+  }[];
+  ultimosDias: { dia: string; visualizacoes: number }[];
 }
 
 export interface UsuarioPublico {

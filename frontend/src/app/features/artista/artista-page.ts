@@ -8,12 +8,13 @@ import { mensagemDeErro } from '../../core/util/erros';
 import { ListaPaginada } from '../../core/util/lista-paginada';
 import { Avatar } from '../../shared/components/avatar';
 import { DenunciaDialogo } from '../../shared/components/denuncia-dialogo';
+import { SeloPremium } from '../../shared/components/selo-premium';
 import { Icone } from '../../shared/components/icone';
 import { PostLista } from '../../shared/components/post-lista';
 
 @Component({
   selector: 'app-artista-page',
-  imports: [RouterLink, Avatar, Icone, PostLista, DenunciaDialogo],
+  imports: [RouterLink, Avatar, Icone, SeloPremium, PostLista, DenunciaDialogo],
   templateUrl: './artista-page.html',
   styleUrl: './artista-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
