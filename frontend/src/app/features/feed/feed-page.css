@@ -5,6 +5,8 @@
   overscroll-behavior: contain; scrollbar-width: none;
 }
 .feed::-webkit-scrollbar { display: none; }
+/* anúncio na tela pela primeira vez: a rolagem fica parada uns segundos */
+.feed.travado { overflow-y: hidden; }
 .item {
   position: relative; isolation: isolate; overflow: hidden;
   height: 100%; scroll-snap-align: center; scroll-snap-stop: always;
