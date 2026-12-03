@@ -36,6 +36,22 @@ export class ApiService {
     return this.http.post<Usuario>(`${this.base}/usuarios/me/foto`, form);
   }
 
+  atualizarCapaPerfil(capa: File) {
+    const form = new FormData();
+    form.append('capa', capa);
+    return this.http.post<Usuario>(`${this.base}/usuarios/me/capa`, form);
+  }
+
+  removerCapaPerfil() {
+    return this.http.delete<Usuario>(`${this.base}/usuarios/me/capa`);
+  }
+
+  /** Fundo do topo do perfil: a capa com um degradê escuro por cima (para o texto continuar legível). */
+  fundoDeCapa(caminho: string | null | undefined): string | null {
+    const url = this.midiaUrl(caminho);
+    return url ? `linear-gradient(180deg, rgba(8, 8, 11, .15) 0%, rgba(17, 17, 23, .7) 70%, rgb(17, 17, 23) 100%), url("${url}")` : null;
+  }
+
   usuarioPublico(id: string) {
     return this.http.get<UsuarioPublico>(`${this.base}/usuarios/${id}`);
   }

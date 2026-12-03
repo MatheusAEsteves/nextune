@@ -11,7 +11,8 @@ public final class ArtistaMapper {
     public static ArtistaResponse toResponse(ArtistaModel a) {
         return new ArtistaResponse(
                 a.getId(), a.getUsuario().getId(), a.getNomeArtistico(),
-                a.getInstagramUrl(), a.getSpotifyUrl(), a.getYoutubeUrl());
+                a.getInstagramUrl(), a.getSpotifyUrl(), a.getYoutubeUrl(),
+                a.getUsuario().getFotoPerfil(), a.getUsuario().getCapaPerfil());
     }
 
     public static ArtistaResumoResponse toResumo(ArtistaModel a) {

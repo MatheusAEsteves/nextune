@@ -1,4 +1,14 @@
-.hero { --hero-cor: #3d2a6b; }
+.hero { --hero-cor: #3d2a6b; position: relative; }
+
+/* botões para trocar/remover a capa de fundo, no canto do topo */
+.acoes-capa { position: absolute; top: 1rem; right: 1rem; display: flex; gap: .5rem; }
+.btn-capa {
+  display: inline-flex; align-items: center; gap: .45rem; padding: .5rem .9rem; border-radius: 999px; cursor: pointer;
+  font-size: .82rem; font-weight: 700; color: #fff; background: rgba(0, 0, 0, .45); backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, .15); opacity: .85; transition: opacity .15s, background .15s;
+}
+.btn-capa:hover { opacity: 1; background: rgba(0, 0, 0, .65); }
+.btn-capa.desabilitado { pointer-events: none; opacity: .6; }
 
 /* foto com sobreposição "Trocar foto" ao passar o mouse */
 .foto { position: relative; flex: none; display: block; border-radius: 50%; cursor: pointer; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }

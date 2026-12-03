@@ -49,6 +49,8 @@ Base: `http://localhost:8080`. JSON em UTF-8. Ids são UUID (gêneros usam núme
 | `GET /usuarios/me` | Perfil completo (com e-mail) |
 | `PUT /usuarios/me` | Body: `{nome?, bio?, fotoPerfil?}` (`fotoPerfil` só URL externa) |
 | `POST /usuarios/me/foto` | `multipart/form-data`, campo `foto` |
+| `POST /usuarios/me/capa` | Capa (imagem de fundo) do perfil. `multipart/form-data`, campo `capa` |
+| `DELETE /usuarios/me/capa` | Remove a capa do perfil |
 | `GET /usuarios/{id}` | Perfil público (sem e-mail) |
 | `GET /usuarios/me/seguindo` | Artistas que sigo (paginado) |
 

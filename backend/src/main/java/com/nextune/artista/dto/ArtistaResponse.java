@@ -8,4 +8,6 @@ public record ArtistaResponse(
         String nomeArtistico,
         String instagramUrl,
         String spotifyUrl,
-        String youtubeUrl) {}
+        String youtubeUrl,
+        String fotoPerfil,   // foto e capa vêm do usuário dono do perfil de artista
+        String capaPerfil) {}

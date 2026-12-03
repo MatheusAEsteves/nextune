@@ -90,6 +90,26 @@ public class UsuarioService {
         return UsuarioMapper.toResponse(usuario);
     }
 
+    @Transactional
+    public UsuarioResponse atualizarCapa(UUID id, MultipartFile arquivo) {
+        UsuarioModel usuario = buscarEntidade(id);
+        String nova = armazenamento.salvar(arquivo, "capas-perfil",
+                ArmazenamentoService.EXT_IMAGEM, ArmazenamentoService.LIMITE_IMAGEM_BYTES);
+        String antiga = usuario.getCapaPerfil();
+        usuario.setCapaPerfil(nova);
+        armazenamento.remover(antiga);
+        return UsuarioMapper.toResponse(usuario);
+    }
+
+    @Transactional
+    public UsuarioResponse removerCapa(UUID id) {
+        UsuarioModel usuario = buscarEntidade(id);
+        String antiga = usuario.getCapaPerfil();
+        usuario.setCapaPerfil(null);
+        armazenamento.remover(antiga);
+        return UsuarioMapper.toResponse(usuario);
+    }
+
     private UsuarioModel buscarEntidade(UUID id) {
         return usuarioRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(

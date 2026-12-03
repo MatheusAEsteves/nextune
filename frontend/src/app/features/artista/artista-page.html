@@ -2,8 +2,8 @@
   @if (erro()) {
     <p class="vazio aviso-erro">{{ erro() }}</p>
   } @else if (artista(); as a) {
-    <header class="hero">
-      <app-avatar class="hero-avatar" [nome]="a.nomeArtistico" [foto]="dono()?.fotoPerfil" [tamanho]="200" />
+    <header class="hero" [class.com-capa]="!!a.capaPerfil" [style.background-image]="api.fundoDeCapa(a.capaPerfil)">
+      <app-avatar class="hero-avatar" [nome]="a.nomeArtistico" [foto]="a.fotoPerfil" [tamanho]="200" />
       <div class="hero-textos">
         <span class="hero-rotulo selo"><app-icone nome="microfone" [tamanho]="16" /> Artista independente</span>
         <h1>{{ a.nomeArtistico }}</h1>

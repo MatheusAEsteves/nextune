@@ -19,7 +19,7 @@ import { PostLista } from '../../shared/components/post-lista';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ArtistaPage {
-  private readonly api = inject(ApiService);
+  protected readonly api = inject(ApiService);
   private readonly auth = inject(AuthService);
 
   readonly id = input.required<string>(); // vem da rota /artista/:id

@@ -28,6 +28,9 @@ public class UsuarioModel {
     @Column(name = "foto_perfil", length = 255)
     private String fotoPerfil;
 
+    @Column(name = "capa_perfil", length = 255)
+    private String capaPerfil;
+
     @Column(name = "bio", columnDefinition = "TEXT")
     private String bio;
 
@@ -64,6 +67,9 @@ public class UsuarioModel {
 
     public String getFotoPerfil() { return fotoPerfil; }
     public void setFotoPerfil(String fotoPerfil) { this.fotoPerfil = fotoPerfil; }
+
+    public String getCapaPerfil() { return capaPerfil; }
+    public void setCapaPerfil(String capaPerfil) { this.capaPerfil = capaPerfil; }
 
     public String getBio() { return bio; }
     public void setBio(String bio) { this.bio = bio; }

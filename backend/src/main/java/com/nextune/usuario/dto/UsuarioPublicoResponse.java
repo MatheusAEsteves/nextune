@@ -8,6 +8,7 @@ public record UsuarioPublicoResponse(
         UUID id,
         String nome,
         String fotoPerfil,
+        String capaPerfil,
         String bio,
         LocalDate dataCriacao
 ) {}

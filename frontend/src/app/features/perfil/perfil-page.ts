@@ -19,13 +19,14 @@ import { Icone } from '../../shared/components/icone';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PerfilPage {
-  private readonly api = inject(ApiService);
+  protected readonly api = inject(ApiService);
   protected readonly auth = inject(AuthService);
 
   protected readonly nome = signal('');
   protected readonly bio = signal('');
   protected readonly salvando = signal(false);
   protected readonly enviandoFoto = signal(false);
+  protected readonly enviandoCapa = signal(false);
   protected readonly mensagem = signal<string | null>(null);
   protected readonly erro = signal<string | null>(null);
   protected readonly seguindo = new ListaPaginada<Artista>((p) => this.api.seguindo(p));
@@ -96,6 +97,42 @@ export class PerfilPage {
       this.erro.set(mensagemDeErro(e).geral);
     } finally {
       this.enviandoFoto.set(false);
+    }
+  }
+
+  protected async escolherCapa(evento: Event): Promise<void> {
+    const entrada = evento.target as HTMLInputElement;
+    const arquivo = entrada.files?.[0];
+    entrada.value = '';
+    if (!arquivo) return;
+
+    this.limparAvisos();
+    const problema = validarArquivo(arquivo, IMAGEM_EXTENSOES, IMAGEM_MAX_BYTES, 'Capa');
+    if (problema) {
+      this.erro.set(problema);
+      return;
+    }
+    this.enviandoCapa.set(true);
+    try {
+      this.auth.usuario.set(await firstValueFrom(this.api.atualizarCapaPerfil(arquivo)));
+      this.mensagem.set('Capa atualizada.');
+    } catch (e) {
+      this.erro.set(mensagemDeErro(e).geral);
+    } finally {
+      this.enviandoCapa.set(false);
+    }
+  }
+
+  protected async removerCapa(): Promise<void> {
+    this.limparAvisos();
+    this.enviandoCapa.set(true);
+    try {
+      this.auth.usuario.set(await firstValueFrom(this.api.removerCapaPerfil()));
+      this.mensagem.set('Capa removida.');
+    } catch (e) {
+      this.erro.set(mensagemDeErro(e).geral);
+    } finally {
+      this.enviandoCapa.set(false);
     }
   }
 
