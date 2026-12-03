@@ -18,9 +18,10 @@ Para outro endereço: `node seed/seed.mjs http://meu-servidor:8080`.
 - **14 artistas** com 50 músicas, de clássica, rock, metal, blues, jazz, R&B, eletrônica, pop, lo-fi e funk. Cada uma tem capa e trecho de 30s.
 - **9 ouvintes** com gêneros favoritos, bio e foto, que curtem, salvam, pulam, seguem e comentam de acordo com o gosto.
 - **Amizades** entre os ouvintes (e 2 pedidos pendentes), para o selo "Fulano curtiu" no feed.
+- **4 artistas Premium** (Luna Rocha, Orquestra Aurora, Sala de Estar e Pixel Nave) e cliques de exemplo para as estatísticas.
 - **3 denúncias pendentes** para a tela de administração.
 
-Todas as contas usam a senha `12345678`. Exemplos: `ana@nextune.com` (ouvinte) e `luna@nextune.com` (artista).
+Todas as contas usam a senha `12345678`. Exemplos: `ana@nextune.com` (ouvinte) e `luna@nextune.com` (artista Premium).
 A lista completa está em `dados.mjs`.
 
 ## Músicas

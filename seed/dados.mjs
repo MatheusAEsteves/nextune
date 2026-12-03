@@ -12,10 +12,11 @@ export const CREDITO = (faixa) =>
 /**
  * arquivo = nome do mp3 em seed/audios e da capa em seed/capas (sem extensão).
  * cores = paleta das capas daquele artista.
+ * premium = assina o plano Premium (demonstração): selo, mais recomendação e estatísticas.
  */
 export const ARTISTAS = [
   {
-    email: 'luna@nextune.com', nome: 'Luna Rocha', nomeArtistico: 'Luna Rocha',
+    email: 'luna@nextune.com', nome: 'Luna Rocha', nomeArtistico: 'Luna Rocha', premium: true,
     bio: 'Cantora e compositora de São Paulo. Pop com cara de fim de tarde.',
     generos: ['Pop', 'Indie'], cores: ['#ff3b5c', '#6a11cb'],
     links: { instagramUrl: 'https://instagram.com/', spotifyUrl: 'https://open.spotify.com/' },
@@ -70,7 +71,7 @@ export const ARTISTAS = [
     ],
   },
   {
-    email: 'aurora@nextune.com', nome: 'Orquestra Aurora', nomeArtistico: 'Orquestra Aurora',
+    email: 'aurora@nextune.com', nome: 'Orquestra Aurora', nomeArtistico: 'Orquestra Aurora', premium: true,
     bio: 'Orquestra de câmara jovem. Clássicos com arranjos para piano e cordas.',
     generos: ['Clássica'], cores: ['#2c3e50', '#bdc3c7'],
     links: { youtubeUrl: 'https://youtube.com/' },
@@ -116,7 +117,7 @@ export const ARTISTAS = [
     ],
   },
   {
-    email: 'saladeestar@nextune.com', nome: 'Sala de Estar', nomeArtistico: 'Sala de Estar',
+    email: 'saladeestar@nextune.com', nome: 'Sala de Estar', nomeArtistico: 'Sala de Estar', premium: true,
     bio: 'Quarteto de jazz e soul que toca em bares de Belo Horizonte.',
     generos: ['Jazz', 'R&B'], cores: ['#8e2de2', '#4a00e0'],
     links: { instagramUrl: 'https://instagram.com/', spotifyUrl: 'https://open.spotify.com/' },
@@ -129,7 +130,7 @@ export const ARTISTAS = [
     ],
   },
   {
-    email: 'pixelnave@nextune.com', nome: 'Pixel Nave', nomeArtistico: 'Pixel Nave',
+    email: 'pixelnave@nextune.com', nome: 'Pixel Nave', nomeArtistico: 'Pixel Nave', premium: true,
     bio: 'Eletrônica feita no quarto, com sintetizador e um teclado de 2004.',
     generos: ['Eletrônica'], cores: ['#00f260', '#0575e6'],
     links: { youtubeUrl: 'https://youtube.com/', spotifyUrl: 'https://open.spotify.com/' },

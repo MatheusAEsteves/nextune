@@ -50,7 +50,7 @@ function arquivo(pasta, nome, tipo) {
   return existsSync(caminho) ? new Blob([readFileSync(caminho)], { type: tipo }) : null;
 }
 
-const contagem = { usuarios: 0, artistas: 0, musicas: 0, curtidas: 0, salvos: 0, seguindo: 0, comentarios: 0, denuncias: 0, amizades: 0 };
+const contagem = { usuarios: 0, artistas: 0, musicas: 0, curtidas: 0, salvos: 0, seguindo: 0, comentarios: 0, denuncias: 0, amizades: 0, premium: 0, cliques: 0 };
 
 // ---------------------------------------------------------------- 0. API no ar?
 const generosResp = await chamar('GET', '/generos').catch(() => null);
@@ -92,14 +92,14 @@ async function prepararConta({ email, nome, bio, generos }) {
   return true;
 }
 
-console.log('1/7 Contas...');
+console.log('1/8 Contas...');
 const contasOk = new Set();
 for (const pessoa of [...ARTISTAS, ...OUVINTES]) {
   if (await prepararConta(pessoa)) contasOk.add(pessoa.email);
 }
 
 // ---------------------------------------------------------------- 2. Perfis de artista e músicas
-console.log('2/7 Artistas e músicas...');
+console.log('2/8 Artistas e músicas...');
 const posts = []; // { id, titulo, generos, artistaId, dono }
 const artistaIdPorEmail = {};
 for (const a of ARTISTAS) {
@@ -114,6 +114,10 @@ for (const a of ARTISTAS) {
     continue;
   }
   artistaIdPorEmail[a.email] = artista.dados.id;
+  if (a.premium && artista.dados.premium === false) {
+    const r = await chamar('POST', '/artistas/me/premium', { email: a.email });
+    if (r.ok) contagem.premium++;
+  }
 
   const meus = await chamar('GET', '/artistas/me/posts?tamanho=100', { email: a.email });
   const existentes = new Map((meus.dados?.conteudo ?? []).map((p) => [p.titulo, p]));
@@ -147,7 +151,7 @@ for (const a of ARTISTAS) {
 }
 
 // ---------------------------------------------------------------- 3. Curtidas, salvos e músicas puladas
-console.log('3/7 Curtidas e salvos...');
+console.log('3/8 Curtidas e salvos...');
 const ouvintes = OUVINTES.filter((o) => contasOk.has(o.email));
 const todos = [...ouvintes, ...ARTISTAS.filter((a) => contasOk.has(a.email))];
 for (const pessoa of todos) {
@@ -172,7 +176,7 @@ for (const pessoa of todos) {
 }
 
 // ---------------------------------------------------------------- 4. Seguidores
-console.log('4/7 Seguidores...');
+console.log('4/8 Seguidores...');
 for (const pessoa of todos) {
   for (const a of ARTISTAS) {
     const artistaId = artistaIdPorEmail[a.email];
@@ -186,7 +190,7 @@ for (const pessoa of todos) {
 }
 
 // ---------------------------------------------------------------- 5. Comentários
-console.log('5/7 Comentários...');
+console.log('5/8 Comentários...');
 for (const post of posts) {
   const quantos = Math.floor(sorte() * 6); // 0 a 5 por música
   if (quantos === 0) continue;
@@ -205,7 +209,7 @@ for (const post of posts) {
 }
 
 // ---------------------------------------------------------------- 6. Denúncias (aparecem para o admin)
-console.log('6/7 Denúncias...');
+console.log('6/8 Denúncias...');
 for (const d of DENUNCIAS) {
   const post = posts.find((p) => p.titulo === d.faixa);
   if (!post || !contasOk.has(d.autor)) continue;
@@ -214,7 +218,7 @@ for (const d of DENUNCIAS) {
 }
 
 // ---------------------------------------------------------------- 7. Amizades
-console.log('7/7 Amizades...');
+console.log('7/8 Amizades...');
 const idPorEmail = {};
 for (const email of contasOk) {
   const eu = await chamar('GET', '/usuarios/me', { email });
@@ -230,6 +234,42 @@ for (const [de, para, aceita] of AMIZADES) {
   if (aceita) {
     const r = await chamar('PUT', `/amigos/${idPorEmail[de]}`, { email: para }); // o outro aceita
     if (r.ok && r.dados?.status === 'AMIGOS') contagem.amizades++;
+  }
+}
+
+// ---------------------------------------------------------------- 8. Cliques (estatísticas do Premium)
+// Cliques não são "estado" como curtir: rodar de novo duplicaria. Por isso só registra se ainda não houver nenhum.
+console.log('8/8 Cliques para as estatísticas...');
+const premium = ARTISTAS.find((a) => a.premium && contasOk.has(a.email));
+const stats = premium ? await chamar('GET', '/artistas/me/estatisticas', { email: premium.email }) : null;
+if (!stats?.ok) {
+  console.log('  (backend sem estatísticas ainda, pulando)');
+} else if (stats.dados.totais.visitasAoPerfil + stats.dados.totais.cliquesSpotify > 0) {
+  console.log('  (já existem cliques, pulando)');
+} else {
+  for (const pessoa of ouvintes) {
+    for (const post of posts) {
+      const combina = post.generos.some((g) => pessoa.generos.includes(g));
+      if (!combina) continue;
+      if (sorte() < 0.3) {
+        const r = await chamar('POST', '/eventos', { email: pessoa.email, json: { tipo: 'PERFIL', postId: post.id } });
+        if (r.ok) contagem.cliques++;
+      }
+      if (sorte() < 0.15) {
+        const r = await chamar('POST', '/eventos', { email: pessoa.email, json: { tipo: 'MUSICA_COMPLETA', postId: post.id } });
+        if (r.ok) contagem.cliques++;
+      }
+    }
+    for (const a of ARTISTAS) {
+      const artistaId = artistaIdPorEmail[a.email];
+      if (!artistaId || !a.generos.some((g) => pessoa.generos.includes(g))) continue;
+      for (const [tipo, campo] of [['SPOTIFY', 'spotifyUrl'], ['YOUTUBE', 'youtubeUrl'], ['INSTAGRAM', 'instagramUrl']]) {
+        if (a.links[campo] && sorte() < 0.35) {
+          const r = await chamar('POST', '/eventos', { email: pessoa.email, json: { tipo, artistaId } });
+          if (r.ok) contagem.cliques++;
+        }
+      }
+    }
   }
 }
 
