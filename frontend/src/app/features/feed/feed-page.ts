@@ -63,6 +63,8 @@ export class FeedPage implements OnInit, OnDestroy {
   protected readonly aba = signal<AbaFeed>('para-voce');
   /** Nas abas que mostram músicas já vistas, guarda quem já estava curtido ao abrir (para o contador não somar 2x). */
   private readonly curtidosNaCarga = signal<Record<string, boolean>>({});
+  /** Comentários feitos/apagados nesta sessão, somados ao total que veio da API. */
+  private readonly ajusteComentarios = signal<Record<string, number>>({});
   private readonly estadoCarregado = new Set<string>();
 
   private readonly observador: IntersectionObserver;
@@ -278,6 +280,14 @@ export class FeedPage implements OnInit, OnDestroy {
 
   protected totalCurtidas(post: Post): number {
     return post.totalCurtidas + (this.curtidos()[post.id] ? 1 : 0) - (this.curtidosNaCarga()[post.id] ? 1 : 0);
+  }
+
+  protected totalComentarios(post: Post): number {
+    return post.totalComentarios + (this.ajusteComentarios()[post.id] ?? 0);
+  }
+
+  protected contarComentario(postId: string, delta: number): void {
+    this.ajusteComentarios.update((m) => ({ ...m, [postId]: (m[postId] ?? 0) + delta }));
   }
 
   protected alternarCurtida(post: Post): void {

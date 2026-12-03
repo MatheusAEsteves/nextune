@@ -42,6 +42,10 @@ export class PostPage {
     return !!p && p.artista.id === this.auth.artista()?.id;
   });
   protected readonly podeExcluir = computed(() => this.ehDono() || this.auth.admin());
+  /** Comentários feitos/apagados aqui, somados ao total que veio da API. */
+  private readonly ajusteComentarios = signal(0);
+  protected readonly totalComentarios = computed(() => (this.post()?.totalComentarios ?? 0) + this.ajusteComentarios());
+
   protected readonly totalCurtidas = computed(() => {
     const p = this.post();
     if (!p) return 0;
@@ -57,6 +61,7 @@ export class PostPage {
 
   private async carregar(id: string): Promise<void> {
     this.post.set(null);
+    this.ajusteComentarios.set(0);
     this.erro.set(null);
     try {
       const post = await firstValueFrom(this.api.post(id));
@@ -130,5 +135,9 @@ export class PostPage {
 
   protected nomesGeneros(p: Post): string {
     return p.generos.map((g) => g.nome).join(', ');
+  }
+
+  protected ajustarComentarios(delta: number): void {
+    this.ajusteComentarios.update((n) => n + delta);
   }
 }

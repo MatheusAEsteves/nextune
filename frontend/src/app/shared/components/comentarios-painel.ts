@@ -27,6 +27,8 @@ export class ComentariosPainel {
   readonly postId = input.required<string>();
   readonly embutido = input(false);
   readonly fechar = output<void>();
+  /** +1 ao comentar, -1 ao apagar: quem usa o painel atualiza o contador de comentários. */
+  readonly alterou = output<number>();
 
   protected readonly texto = signal('');
   protected readonly enviando = signal(false);
@@ -58,6 +60,7 @@ export class ComentariosPainel {
     try {
       const novo = await firstValueFrom(this.api.comentar(this.postId(), conteudo));
       this.lista.itens.update((l) => [novo, ...l]);
+      this.alterou.emit(1);
       this.texto.set('');
     } catch (e) {
       this.erro.set(mensagemDeErro(e).geral);
@@ -76,6 +79,7 @@ export class ComentariosPainel {
     try {
       await firstValueFrom(this.api.removerComentario(c.id));
       this.lista.itens.update((l) => l.filter((x) => x.id !== c.id));
+      this.alterou.emit(-1);
     } catch (e) {
       this.erro.set(mensagemDeErro(e).geral);
     }

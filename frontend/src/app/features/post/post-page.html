@@ -17,6 +17,7 @@
           <a class="artista" [routerLink]="['/artista', p.artista.id]">{{ p.artista.nomeArtistico }}</a>
           <span class="ponto">{{ nomesGeneros(p) }}</span>
           <span class="ponto">{{ totalCurtidas() }} {{ totalCurtidas() === 1 ? 'curtida' : 'curtidas' }}</span>
+          <span class="ponto">{{ totalComentarios() }} {{ totalComentarios() === 1 ? 'comentário' : 'comentários' }}</span>
         </p>
       </div>
     </header>
@@ -71,7 +72,7 @@
           <p>{{ p.descricao }}</p>
         </section>
       }
-      <app-comentarios-painel [postId]="p.id" [embutido]="true" />
+      <app-comentarios-painel [postId]="p.id" [embutido]="true" (alterou)="ajustarComentarios($event)" />
     </div>
 
     @if (denunciando()) {
