@@ -121,7 +121,6 @@ nextune-development/
 │   ├── angular.json
 │   ├── package.json
 │   └── src/
-├── seed/               Dados de demonstração (script, áudios, capas e fotos)
 ├── .gitignore
 └── README.md
 ```
@@ -183,7 +182,7 @@ A aplicação abre em **http://localhost:4200**. A URL da API fica em `frontend/
 
 ### 4. Primeiro uso
 
-> Atalho: rode os [dados de demonstração](#dados-de-demonstração) e entre com uma das contas de teste.
+> O app começa **vazio**. Para vê-lo preenchido, use os [dados de demonstração](#dados-de-demonstração) (opcional) e entre com uma das contas de teste.
 
 1. Acesse `http://localhost:4200` e crie uma conta.
 2. Escolha pelo menos 3 gêneros.
@@ -410,13 +409,19 @@ frontend/src/
 
 ## Dados de demonstração
 
-Com o banco e o backend rodando:
+O repositório traz só o app, que começa **vazio**. Os dados de exemplo ficam num **pacote separado e opcional**:
+o arquivo `nextune-dados-demo.zip`, na página de [**Releases**](https://github.com/MatheusAEsteves/nextune/releases)
+do GitHub (cerca de 19 MB, por causa dos áudios).
+
+1. Suba o banco e o backend normalmente.
+2. Baixe e extraia o `nextune-dados-demo.zip` em qualquer pasta.
+3. Rode (Node 18+, sem instalar nada):
 
 ```bash
-node seed/seed.mjs
+node nextune-dados-demo/seed.mjs
 ```
 
-O script usa a própria API (precisa de Node 18+, sem instalar nada) e pode ser rodado mais de uma vez. Ele cria:
+O script usa a própria API e pode ser rodado mais de uma vez sem duplicar. Ele cria:
 
 - **14 artistas e 50 músicas de verdade:** trechos de 30s de faixas do Kevin MacLeod (incompetech.com), licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), com crédito na descrição. Cada música tem capa, e as contas têm foto e capa de perfil.
 - **Ouvintes:** 9 com perfil completo e 40 extras, que curtem, salvam, pulam, seguem, comentam e clicam conforme o gosto.
@@ -430,7 +435,9 @@ Contas de teste (senha `12345678`):
 | `luna@nextune.com` | Artista **Premium** com estatísticas |
 | `kaio@nextune.com` | Artista sem Premium (para testar a assinatura) |
 
-Opcional: `docker exec -i nextune-mysql mysql -uroot nextune < seed/historico.sql` espalha as datas pelos últimos 30 dias para o gráfico das estatísticas. Detalhes em [`seed/README.md`](seed/README.md).
+Opcional: `docker exec -i nextune-mysql mysql -uroot nextune < nextune-dados-demo/historico.sql` espalha as datas pelos
+últimos 30 dias para o gráfico das estatísticas. Mais detalhes no `README.md` dentro do pacote. O código do pacote
+fica na branch `dados-demo`.
 
 ## Testes
 
