@@ -74,7 +74,7 @@ A pontuação por gênero (tabela `preferencia_usuario`) muda conforme o que o u
 | Salvar | +2 |
 | Pular | -1 |
 
-Desfazer uma ação devolve os pontos. Toda música que passa pela tela (curtida, salva ou pulada) vira uma linha em `interacao` e não volta nesta aba. O artista não interage com os próprios posts.
+Desfazer uma ação devolve os pontos. Toda música que passa pela tela (curtida, salva ou pulada) vira uma linha em `interacao` e só volta nesta aba quando o usuário já viu todas as outras: aí o feed repete músicas vistas (as que ele não pulou primeiro) em vez de ficar vazio. O artista não interage com os próprios posts.
 
 ### Outras abas
 

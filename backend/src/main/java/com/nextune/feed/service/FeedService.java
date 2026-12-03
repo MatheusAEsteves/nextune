@@ -49,6 +49,11 @@ public class FeedService {
             posts.forEach(p -> excluidos.add(p.getId()));
             posts.addAll(postRepository.findAleatorios(usuarioId, excluidos, quantidade - posts.size()));
         }
+        // Já viu tudo o que há de novo: repete músicas vistas (as não puladas primeiro) para o feed não ficar vazio.
+        if (posts.size() < quantidade) {
+            posts.forEach(p -> excluidos.add(p.getId()));
+            posts.addAll(postRepository.findJaVistos(usuarioId, excluidos, quantidade - posts.size()));
+        }
         return postMapper.toResponseList(posts);
     }
 
