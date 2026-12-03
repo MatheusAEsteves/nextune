@@ -1,7 +1,7 @@
 // Popula o Nextune com dados de demonstração usando a própria API (o backend precisa estar rodando).
 //
-//   node seed/seed.mjs                       -> usa http://localhost:8080
-//   node seed/seed.mjs http://outro-host:8080
+//   node nextune-dados-demo/seed.mjs                       -> usa http://localhost:8080
+//   node nextune-dados-demo/seed.mjs http://outro-host:8080
 //
 // Pode rodar mais de uma vez: o que já existe é pulado (usuários, músicas, comentários iguais...).
 // Precisa de Node 18 ou mais novo (usa fetch nativo), sem instalar nada.
@@ -309,4 +309,4 @@ if (!estatisticasNoAr) {
 console.log('\nPronto!', contagem);
 console.log('(curtidas, salvos e seguindo são reaplicados a cada execução, sem duplicar)');
 console.log(`Contas de exemplo (senha ${SENHA}): ${OUVINTES[0].email} (ouvinte), ${ARTISTAS[0].email} (artista Premium)`);
-console.log('Para espalhar as datas pelos últimos 30 dias (gráfico das estatísticas), veja seed/README.md.');
+console.log('Para espalhar as datas pelos últimos 30 dias (gráfico das estatísticas), veja o README.md do pacote.');

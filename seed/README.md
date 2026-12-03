@@ -1,25 +1,30 @@
-# Dados de demonstração
+# Nextune: dados de demonstração
 
-Popula o Nextune com artistas, músicas, capas, fotos e capas de perfil, curtidas, salvos, seguidores, comentários, amizades e denúncias, tudo pela própria API.
+Pacote **opcional** para ver o Nextune preenchido. O app funciona normalmente sem ele (começa vazio).
 
-## Como rodar
+Ele cria, pela própria API do Nextune: artistas, músicas, capas, fotos e capas de perfil, ouvintes, curtidas,
+salvos, seguidores, comentários, amizades, artistas Premium com estatísticas e denúncias.
 
-Com o MySQL e o backend rodando (`localhost:8080`):
+## Como usar
+
+1. Suba o banco e o backend do Nextune normalmente (`http://localhost:8080`).
+2. Extraia este pacote em qualquer pasta.
+3. Rode (precisa de Node 18 ou mais novo, sem instalar nada):
 
 ```bash
-node seed/seed.mjs
+node nextune-dados-demo/seed.mjs
 ```
 
-Precisa de Node 18 ou mais novo e não instala nada. Pode rodar mais de uma vez: o que já existe é pulado.
-Para outro endereço: `node seed/seed.mjs http://meu-servidor:8080`.
+Pode rodar mais de uma vez: o que já existe é pulado. Para outro endereço:
+`node nextune-dados-demo/seed.mjs http://meu-servidor:8080`.
 
 ### Histórico para o gráfico (opcional)
 
-Pela API tudo nasce com a data de hoje, então o gráfico "Visualizações nos últimos 14 dias" das estatísticas
-fica com uma barra só. Para espalhar as visualizações e os cliques recém-criados pelos últimos 30 dias:
+Pela API tudo nasce com a data de hoje, então o gráfico "Visualizações nos últimos 14 dias" das estatísticas fica
+com uma barra só. Para espalhar as visualizações e os cliques recém-criados pelos últimos 30 dias:
 
 ```bash
-docker exec -i nextune-mysql mysql -uroot nextune < seed/historico.sql
+docker exec -i nextune-mysql mysql -uroot nextune < nextune-dados-demo/historico.sql
 ```
 
 Só altera o que foi criado nas últimas 24 horas.
@@ -30,16 +35,25 @@ Só altera o que foi criado nas últimas 24 horas.
 - **9 ouvintes** com gêneros favoritos, bio e foto, que curtem, salvam, pulam, seguem e comentam de acordo com o gosto.
 - **40 ouvintes extras** (nomes gerados) que veem, ouvem, curtem, pulam, seguem e clicam, para dar volume às estatísticas.
 - **Amizades** entre os ouvintes (e 2 pedidos pendentes), para o selo "Fulano curtiu" no feed.
-- **4 artistas Premium** (Luna Rocha, Orquestra Aurora, Sala de Estar e Pixel Nave) e cliques de exemplo para as estatísticas.
+- **4 artistas Premium** (Luna Rocha, Orquestra Aurora, Sala de Estar e Pixel Nave) com cliques para as estatísticas.
 - **3 denúncias pendentes** para a tela de administração.
 
-Todas as contas usam a senha `12345678`. Exemplos: `ana@nextune.com` (ouvinte) e `luna@nextune.com` (artista Premium).
-A lista completa está em `dados.mjs`.
+Recursos que o seu backend ainda não tiver (capa de perfil, amigos, Premium) são pulados sem erro.
 
-## Músicas
+## Contas
+
+Todas usam a senha `12345678`. A lista completa está em `dados.mjs`.
+
+| Conta | Para ver |
+|---|---|
+| `ana@nextune.com` | Ouvinte com amigos, curtidas e salvos |
+| `luna@nextune.com` | Artista **Premium** com estatísticas |
+| `kaio@nextune.com` | Artista sem Premium (para testar a assinatura) |
+
+## Músicas e imagens
 
 As músicas são trechos de faixas reais do **Kevin MacLeod (incompetech.com)**, licença
-[Creative Commons BY 4.0](https://creativecommons.org/licenses/by/4.0/). O crédito vai na descrição de cada post.
+[Creative Commons BY 4.0](https://creativecommons.org/licenses/by/4.0/). O crédito vai na descrição de cada música.
 Os artistas e ouvintes são fictícios; capas e fotos foram geradas para o projeto.
 
 | Pasta | Conteúdo |
