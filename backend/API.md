@@ -86,7 +86,7 @@ Base: `http://localhost:8080`. JSON em UTF-8. Ids são UUID (gêneros usam núme
 ### Feed e interações (tela de swipe)
 | Método e rota | Descrição |
 |---|---|
-| `GET /feed?limite=10&excluir=id1,id2` | Próximos cards (máx. 20). Não traz posts já vistos nem os próprios. `excluir` = ids que o front já tem na fila |
+| `GET /feed?limite=10&excluir=id1,id2` | Próximos cards (máx. 20). Prioriza posts ainda não vistos (nunca os próprios); se o usuário já viu tudo, completa com posts já vistos (os não pulados primeiro), para o feed não ficar vazio. `excluir` = ids que o front já tem na fila |
 | `GET /feed?aba=em-alta` | Abas da tela inicial: `para-voce` (padrão, recomendação acima), `em-alta` (mais curtidas), `inscricoes` (artistas que sigo, mais novas primeiro) e `recentes` (mais novas primeiro). Essas três mostram também músicas já vistas (nunca as próprias); pagine mandando em `excluir` os ids já carregados |
 | `POST /interacoes` | `{postId, curtido?, salvo?, pulou?, segundosOuvidos?}`. Direita: `curtido:true`. Esquerda: `pulou:true`. Desfazer: mandar `false` |
 | `GET /interacoes/curtidas` | Músicas curtidas (paginado) |

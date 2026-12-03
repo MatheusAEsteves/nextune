@@ -103,4 +103,22 @@ public interface PostRepository extends JpaRepository<PostModel, UUID> {
     List<PostModel> findDeArtistasSeguidos(@Param("usuarioId") UUID usuarioId,
                                            @Param("excluidos") Collection<UUID> excluidos,
                                            @Param("limite") int limite);
+
+    /**
+     * Para você sem novidades: músicas que o usuário JÁ viu, primeiro as que ele não pulou, em ordem aleatória.
+     * Assim o feed nunca fica vazio enquanto existir música de outros artistas. "excluidos" não pode ser vazio.
+     */
+    @Query(value = """
+        SELECT p.*
+        FROM post p
+        JOIN interacao i ON i.post_id = p.id AND i.usuario_id = :usuarioId
+        WHERE p.id NOT IN (:excluidos)
+          AND p.artista_id NOT IN (
+              SELECT a.id FROM artista a WHERE a.usuario_id = :usuarioId)
+        ORDER BY i.pulou ASC, RAND()
+        LIMIT :limite
+        """, nativeQuery = true)
+    List<PostModel> findJaVistos(@Param("usuarioId") UUID usuarioId,
+                                 @Param("excluidos") Collection<UUID> excluidos,
+                                 @Param("limite") int limite);
 }
