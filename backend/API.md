@@ -85,7 +85,7 @@ Base: `http://localhost:8080`. JSON em UTF-8. Ids são UUID (gêneros usam núme
 | `PUT /posts/{id}/capa` | Só dono. `multipart/form-data`, campo `capa` |
 | `DELETE /posts/{id}` | Dono ou ADMIN (204) |
 
-`PostResponse`: `id, titulo, descricao, arquivoAudio, capa, linkMusica, dataPublicacao, artista{id,nomeArtistico,premium}, generos[{id,nome}], totalCurtidas`.
+`PostResponse`: `id, titulo, descricao, arquivoAudio, capa, linkMusica, dataPublicacao, artista{id,nomeArtistico}, generos[{id,nome}], totalCurtidas`.
 
 ### Feed e interações (tela de swipe)
 | Método e rota | Descrição |
