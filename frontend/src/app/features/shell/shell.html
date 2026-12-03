@@ -27,8 +27,13 @@
       <nav aria-label="Artista">
         <p class="grupo">Artista</p>
         @if (auth.artista()) {
-          <a routerLink="/estudio" routerLinkActive="ativo"><app-icone nome="microfone" /><span>Meu estúdio</span></a>
+          <a routerLink="/estudio" routerLinkActive="ativo" [routerLinkActiveOptions]="{ exact: true }"><app-icone nome="microfone" /><span>Meu estúdio</span></a>
           <a routerLink="/publicar" routerLinkActive="ativo"><app-icone nome="mais" /><span>Publicar música</span></a>
+          @if (auth.artista()?.premium) {
+            <a routerLink="/estudio/estatisticas" routerLinkActive="ativo"><app-icone nome="relogio" /><span>Estatísticas</span></a>
+          } @else {
+            <a routerLink="/premium" routerLinkActive="ativo" class="premium"><app-icone nome="escudo" /><span>Seja Premium</span></a>
+          }
         } @else {
           <a routerLink="/estudio" routerLinkActive="ativo"><app-icone nome="microfone" /><span>Quero ser artista</span></a>
         }

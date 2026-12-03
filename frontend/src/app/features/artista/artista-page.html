@@ -5,7 +5,13 @@
     <header class="hero" [class.com-capa]="!!a.capaPerfil" [style.background-image]="api.fundoDeCapa(a.capaPerfil)">
       <app-avatar class="hero-avatar" [nome]="a.nomeArtistico" [foto]="a.fotoPerfil" [tamanho]="200" />
       <div class="hero-textos">
-        <span class="hero-rotulo selo"><app-icone nome="microfone" [tamanho]="16" /> Artista independente</span>
+        <span class="hero-rotulo selo">
+          @if (a.premium) {
+            <app-selo-premium [tamanho]="20" /> Artista verificado · Premium
+          } @else {
+            <app-icone nome="microfone" [tamanho]="16" /> Artista independente
+          }
+        </span>
         <h1>{{ a.nomeArtistico }}</h1>
         <p class="hero-meta">
           @if (seguidores(); as s) {
@@ -38,13 +44,16 @@
 
       <div class="links">
         @if (a.instagramUrl) {
-          <a class="link-social" [href]="a.instagramUrl" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a class="link-social" [href]="a.instagramUrl" target="_blank" rel="noopener noreferrer"
+             (click)="api.registrarEvento('INSTAGRAM', { artistaId: a.id })">Instagram</a>
         }
         @if (a.spotifyUrl) {
-          <a class="link-social" [href]="a.spotifyUrl" target="_blank" rel="noopener noreferrer">Spotify</a>
+          <a class="link-social" [href]="a.spotifyUrl" target="_blank" rel="noopener noreferrer"
+             (click)="api.registrarEvento('SPOTIFY', { artistaId: a.id })">Spotify</a>
         }
         @if (a.youtubeUrl) {
-          <a class="link-social" [href]="a.youtubeUrl" target="_blank" rel="noopener noreferrer">YouTube</a>
+          <a class="link-social" [href]="a.youtubeUrl" target="_blank" rel="noopener noreferrer"
+             (click)="api.registrarEvento('YOUTUBE', { artistaId: a.id })">YouTube</a>
         }
       </div>
 

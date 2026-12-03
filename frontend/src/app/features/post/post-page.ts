@@ -7,12 +7,13 @@ import { AuthService } from '../../core/services/auth.service';
 import { mensagemDeErro } from '../../core/util/erros';
 import { ComentariosPainel } from '../../shared/components/comentarios-painel';
 import { DenunciaDialogo } from '../../shared/components/denuncia-dialogo';
+import { SeloPremium } from '../../shared/components/selo-premium';
 import { Icone } from '../../shared/components/icone';
 
 /** Página de uma música: player, ações, comentários e (para o dono ou admin) editar e excluir. */
 @Component({
   selector: 'app-post-page',
-  imports: [RouterLink, Icone, ComentariosPainel, DenunciaDialogo],
+  imports: [RouterLink, Icone, SeloPremium, ComentariosPainel, DenunciaDialogo],
   templateUrl: './post-page.html',
   styleUrl: './post-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

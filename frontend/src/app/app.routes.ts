@@ -58,6 +58,14 @@ export const routes: Routes = [
         loadComponent: () => import('./features/perfil/perfil-page').then((m) => m.PerfilPage),
       },
       {
+        path: 'premium',
+        loadComponent: () => import('./features/premium/premium-page').then((m) => m.PremiumPage),
+      },
+      {
+        path: 'estudio/estatisticas',
+        loadComponent: () => import('./features/estatisticas/estatisticas-page').then((m) => m.EstatisticasPage),
+      },
+      {
         path: 'estudio',
         loadComponent: () => import('./features/estudio/estudio-page').then((m) => m.EstudioPage),
       },

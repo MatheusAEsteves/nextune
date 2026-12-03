@@ -44,3 +44,6 @@ nav a.ativo::before {
   .logo { padding: 0; }
   nav a, .sair, .usuario { justify-content: center; padding-inline: 0; }
 }
+
+/* destaque do item "Seja Premium" */
+nav a.premium app-icone { color: var(--accent); }

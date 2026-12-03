@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import {
-  Amigo, Artista, ArtistaWrite, Comentario, CurtidaDeAmigo, Denuncia, DenunciaRequest, DenunciaStatus, Genero, Interacao,
+  Amigo, Artista, ArtistaWrite, Comentario, CurtidaDeAmigo, Estatisticas, TipoEvento, Denuncia, DenunciaRequest, DenunciaStatus, Genero, Interacao,
   InteracaoRequest, Pagina, PerfilUpdate, Post, PostUpdate, Preferencia, Seguidores, Usuario, UsuarioPublico,
 } from '../models/api.models';
 
@@ -134,6 +134,25 @@ export class ApiService {
   }
 
   // ----- feed e interações -----
+  // ----- premium e estatísticas -----
+  /** Plano Premium de demonstração: ativa na hora, sem cobrança. */
+  assinarPremium() {
+    return this.http.post<Artista>(`${this.base}/artistas/me/premium`, null);
+  }
+
+  cancelarPremium() {
+    return this.http.delete<Artista>(`${this.base}/artistas/me/premium`);
+  }
+
+  estatisticas() {
+    return this.http.get<Estatisticas>(`${this.base}/artistas/me/estatisticas`);
+  }
+
+  /** Registra um clique para as estatísticas do artista. Não espera resposta e ignora erros. */
+  registrarEvento(tipo: TipoEvento, alvo: { postId?: string; artistaId?: string }): void {
+    this.http.post<void>(`${this.base}/eventos`, { tipo, ...alvo }).subscribe({ error: () => {} });
+  }
+
   // ----- amigos -----
   amigos() {
     return this.http.get<Amigo[]>(`${this.base}/amigos`);

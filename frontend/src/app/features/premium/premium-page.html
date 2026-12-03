@@ -1,0 +1,60 @@
+<div class="rolavel">
+  <div class="container">
+    <header class="topo">
+      <app-selo-premium [tamanho]="84" />
+      <span class="rotulo">Para artistas</span>
+      <h1>Nextune <span class="gradiente-texto">Premium</span></h1>
+      <p class="intro">Mais gente ouvindo seus trechos e números para entender quem é o seu público.</p>
+    </header>
+
+    <div class="grade">
+      <section class="beneficios">
+        <article>
+          <span class="icone"><app-selo-premium [tamanho]="30" /></span>
+          <div>
+            <h3>Selo de verificado</h3>
+            <p>Aparece ao lado do seu nome no feed, nas listas e no seu perfil.</p>
+          </div>
+        </article>
+        <article>
+          <span class="icone"><app-icone nome="enviar" [tamanho]="26" /></span>
+          <div>
+            <h3>Mais recomendado</h3>
+            <p>Suas músicas ganham mais peso no "Para você" de quem curte os seus gêneros.</p>
+          </div>
+        </article>
+        <article>
+          <span class="icone"><app-icone nome="relogio" [tamanho]="26" /></span>
+          <div>
+            <h3>Estatísticas detalhadas</h3>
+            <p>Quantas pessoas viram cada música, quanto tempo ouviram, quantas foram para o seu perfil
+              (conversão) e quantos cliques você teve no Spotify, YouTube, Instagram e na música completa.</p>
+          </div>
+        </article>
+      </section>
+
+      <aside class="cartao-ui plano">
+        <span class="plano-nome">Premium Artista</span>
+        <p class="preco">R$ 4,99<small>/mês</small></p>
+        <p class="aviso"><app-icone nome="escudo" [tamanho]="16" /> Versão de demonstração: nenhuma cobrança é feita.</p>
+
+        @if (auth.artista() === undefined) {
+          <p class="vazio">Carregando...</p>
+        } @else if (auth.artista() === null) {
+          <p class="texto">O Premium é para artistas. Ative seu perfil de artista primeiro (é grátis).</p>
+          <a class="btn btn-primario" routerLink="/estudio">Quero ser artista</a>
+        } @else if (auth.artista()?.premium) {
+          <p class="ativo"><app-icone nome="check" [tamanho]="18" /> Você é Premium desde {{ auth.artista()?.premiumDesde | date: 'dd/MM/yyyy' }}</p>
+          <a class="btn btn-primario" routerLink="/estudio/estatisticas">Ver minhas estatísticas</a>
+          <button type="button" class="btn btn-secundario btn-pequeno" [disabled]="enviando()" (click)="cancelar()">Cancelar assinatura</button>
+        } @else {
+          <button type="button" class="btn btn-primario" [disabled]="enviando()" (click)="assinar()">
+            {{ enviando() ? 'Ativando...' : 'Assinar Premium' }}
+          </button>
+          <small class="texto">Cancele quando quiser.</small>
+        }
+        @if (erro()) { <p class="erro" role="alert">{{ erro() }}</p> }
+      </aside>
+    </div>
+  </div>
+</div>

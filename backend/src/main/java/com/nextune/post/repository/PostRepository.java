@@ -17,13 +17,14 @@ public interface PostRepository extends JpaRepository<PostModel, UUID> {
     Page<PostModel> findByArtistaIdOrderByDataPublicacaoDesc(UUID artistaId, Pageable pageable);
 
     /**
-     * Posts dos gêneros que o usuário pontuou (maior pontuação primeiro), sem repetir o que ele já
+     * Posts dos gêneros que o usuário pontuou (maior pontuação primeiro; artista Premium vale 1,5x), sem repetir o que ele já
      * viu e sem os posts do próprio usuário. "excluidos" NUNCA pode ser vazio (NOT IN () é erro de SQL):
      * o FeedService sempre inclui um UUID nulo como sentinela.
      */
     @Query(value = """
         SELECT p.*
         FROM post p
+        JOIN artista ar ON ar.id = p.artista_id
         JOIN post_has_genero pg ON pg.post_id = p.id
         JOIN preferencia_usuario pu
              ON pu.genero_id = pg.genero_id AND pu.usuario_id = :usuarioId
@@ -35,24 +36,25 @@ public interface PostRepository extends JpaRepository<PostModel, UUID> {
               SELECT a.id FROM artista a WHERE a.usuario_id = :usuarioId)
           AND p.id NOT IN (:excluidos)
         GROUP BY p.id
-        ORDER BY MAX(pu.pontuacao) DESC, RAND()
+        ORDER BY MAX(pu.pontuacao) * IF(MAX(ar.premium), 1.5, 1) DESC, RAND()
         LIMIT :limite
         """, nativeQuery = true)
     List<PostModel> findRecomendados(@Param("usuarioId") UUID usuarioId,
                                      @Param("excluidos") Collection<UUID> excluidos,
                                      @Param("limite") int limite);
 
-    /** Fallback aleatório (usuário novo ou poucas recomendações). "excluidos" também não pode ser vazio. */
+    /** Fallback aleatório (usuário novo ou poucas recomendações), com mais chance para artista Premium. "excluidos" também não pode ser vazio. */
     @Query(value = """
         SELECT p.*
         FROM post p
+        JOIN artista ar ON ar.id = p.artista_id
         WHERE NOT EXISTS (
               SELECT 1 FROM interacao i
               WHERE i.post_id = p.id AND i.usuario_id = :usuarioId)
           AND p.artista_id NOT IN (
               SELECT a.id FROM artista a WHERE a.usuario_id = :usuarioId)
           AND p.id NOT IN (:excluidos)
-        ORDER BY RAND()
+        ORDER BY RAND() * IF(ar.premium, 2, 1) DESC
         LIMIT :limite
         """, nativeQuery = true)
     List<PostModel> findAleatorios(@Param("usuarioId") UUID usuarioId,

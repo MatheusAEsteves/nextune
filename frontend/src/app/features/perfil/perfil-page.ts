@@ -9,11 +9,12 @@ import { mensagemDeErro } from '../../core/util/erros';
 import { ListaPaginada } from '../../core/util/lista-paginada';
 import { IMAGEM_EXTENSOES, IMAGEM_MAX_BYTES, validarArquivo } from '../../core/util/validacoes';
 import { Avatar } from '../../shared/components/avatar';
+import { SeloPremium } from '../../shared/components/selo-premium';
 import { Icone } from '../../shared/components/icone';
 
 @Component({
   selector: 'app-perfil-page',
-  imports: [FormsModule, RouterLink, Avatar, Icone],
+  imports: [FormsModule, RouterLink, Avatar, Icone, SeloPremium],
   templateUrl: './perfil-page.html',
   styleUrl: './perfil-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

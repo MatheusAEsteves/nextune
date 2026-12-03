@@ -81,6 +81,21 @@ public class ArtistaService {
         return ArtistaMapper.toResponse(artista);
     }
 
+    /** Plano Premium de demonstração: ativa na hora, sem cobrança. */
+    @Transactional
+    public ArtistaResponse assinarPremium(UUID usuarioId) {
+        ArtistaModel artista = artistaRepository.findByUsuarioId(usuarioId).orElseThrow(() -> naoEncontrado());
+        artista.assinarPremium();
+        return ArtistaMapper.toResponse(artista);
+    }
+
+    @Transactional
+    public ArtistaResponse cancelarPremium(UUID usuarioId) {
+        ArtistaModel artista = artistaRepository.findByUsuarioId(usuarioId).orElseThrow(() -> naoEncontrado());
+        artista.cancelarPremium();
+        return ArtistaMapper.toResponse(artista);
+    }
+
     private ResponseStatusException naoEncontrado() {
         return new ResponseStatusException(HttpStatus.NOT_FOUND, "Artista não encontrado");
     }

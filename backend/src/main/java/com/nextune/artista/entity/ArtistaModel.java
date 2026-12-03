@@ -6,6 +6,7 @@ import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
@@ -34,6 +35,13 @@ public class ArtistaModel {
     @Column(name = "youtube_url", length = 255)
     private String youtubeUrl;
 
+    /** Plano Premium (demonstração, sem cobrança): selo, mais recomendação e estatísticas detalhadas. */
+    @Column(nullable = false)
+    private boolean premium = false;
+
+    @Column(name = "premium_desde")
+    private LocalDateTime premiumDesde;
+
     protected ArtistaModel() {}
 
     public ArtistaModel(UsuarioModel usuario, String nomeArtistico,
@@ -56,5 +64,20 @@ public class ArtistaModel {
     public void setInstagramUrl(String instagramUrl) { this.instagramUrl = instagramUrl; }
     public void setSpotifyUrl(String spotifyUrl) { this.spotifyUrl = spotifyUrl; }
     public void setYoutubeUrl(String youtubeUrl) { this.youtubeUrl = youtubeUrl; }
+
+    public boolean isPremium() { return premium; }
+    public LocalDateTime getPremiumDesde() { return premiumDesde; }
+
+    public void assinarPremium() {
+        if (!premium) {
+            premium = true;
+            premiumDesde = LocalDateTime.now();
+        }
+    }
+
+    public void cancelarPremium() {
+        premium = false;
+        premiumDesde = null;
+    }
 
 }

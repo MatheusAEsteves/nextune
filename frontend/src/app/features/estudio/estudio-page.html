@@ -9,7 +9,7 @@
         <div class="hero-capa"><app-icone nome="microfone" [tamanho]="80" /></div>
         <div class="hero-textos">
           <span class="hero-rotulo">Meu estúdio</span>
-          <h1>{{ artista.nomeArtistico }}</h1>
+          <h1>{{ artista.nomeArtistico }} @if (artista.premium) { <app-selo-premium [tamanho]="40" /> }</h1>
           <div class="numeros">
             <div><strong>{{ posts.itens().length }}{{ posts.temMais() ? '+' : '' }}</strong><span>músicas</span></div>
             <div><strong>{{ totalCurtidas() }}</strong><span>curtidas</span></div>
@@ -20,7 +20,21 @@
       <div class="barra-acoes">
         <a class="btn btn-primario" routerLink="/publicar"><app-icone nome="mais" [tamanho]="18" /> Publicar música</a>
         <a class="btn btn-secundario btn-pequeno" [routerLink]="['/artista', artista.id]">Ver perfil público</a>
+        @if (artista.premium) {
+          <a class="btn btn-secundario btn-pequeno" routerLink="/estudio/estatisticas"><app-icone nome="relogio" [tamanho]="16" /> Estatísticas</a>
+        }
       </div>
+
+      @if (!artista.premium) {
+        <a class="cartao-premium" routerLink="/premium">
+          <app-selo-premium [tamanho]="44" />
+          <div>
+            <strong>Seja Premium por R$ 4,99/mês</strong>
+            <span>Selo de verificado, mais recomendação e estatísticas detalhadas das suas músicas.</span>
+          </div>
+          <span class="ver">Conhecer</span>
+        </a>
+      }
 
       <section class="secao-lista">
         <h2 class="secao-titulo">Minhas músicas</h2>

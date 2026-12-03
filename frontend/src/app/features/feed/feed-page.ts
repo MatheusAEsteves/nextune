@@ -1,13 +1,15 @@
 import {
   ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit,
-  effect, inject, signal, viewChild, viewChildren,
+  computed, effect, inject, signal, viewChild, viewChildren,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { CurtidaDeAmigo, InteracaoRequest, Post, Seguidores } from '../../core/models/api.models';
 import { AbaFeed, ApiService } from '../../core/services/api.service';
+import { AuthService } from '../../core/services/auth.service';
 import { mensagemDeErro } from '../../core/util/erros';
 import { Avatar } from '../../shared/components/avatar';
+import { SeloPremium } from '../../shared/components/selo-premium';
 import { ComentariosPainel } from '../../shared/components/comentarios-painel';
 import { DenunciaDialogo } from '../../shared/components/denuncia-dialogo';
 import { Icone } from '../../shared/components/icone';
@@ -24,7 +26,7 @@ const FRACAO_VISIVEL = 0.6; // o card vira o "ativo" quando 60% dele aparece
  */
 @Component({
   selector: 'app-feed-page',
-  imports: [Icone, Avatar, RouterLink, ComentariosPainel, DenunciaDialogo],
+  imports: [Icone, Avatar, SeloPremium, RouterLink, ComentariosPainel, DenunciaDialogo],
   templateUrl: './feed-page.html',
   styleUrl: './feed-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,9 +34,13 @@ const FRACAO_VISIVEL = 0.6; // o card vira o "ativo" quando 60% dele aparece
 })
 export class FeedPage implements OnInit, OnDestroy {
   protected readonly api = inject(ApiService);
+  private readonly auth = inject(AuthService);
+  /** Anúncio do Premium a cada 10 músicas, menos para quem já é artista Premium. */
+  protected readonly mostrarAnuncios = computed(() => !this.auth.artista()?.premium);
 
   private readonly audioRef = viewChild.required<ElementRef<HTMLAudioElement>>('audio');
   private readonly cards = viewChildren<ElementRef<HTMLElement>>('card');
+  private readonly anuncios = viewChildren<ElementRef<HTMLElement>>('anuncio');
 
   protected readonly posts = signal<Post[]>([]);
   /** Amigos que curtiram cada post (postId -> amigos), para o selo "Fulano curtiu". */
@@ -75,7 +81,9 @@ export class FeedPage implements OnInit, OnDestroy {
       (entradas) => {
         for (const e of entradas) {
           if (e.isIntersecting && e.intersectionRatio >= FRACAO_VISIVEL) {
-            this.ativar(Number((e.target as HTMLElement).dataset['indice']));
+            const alvo = e.target as HTMLElement;
+            if (alvo.dataset['anuncio']) this.mostrarAnuncio();
+            else this.ativar(Number(alvo.dataset['indice']));
           }
         }
       },
@@ -85,6 +93,7 @@ export class FeedPage implements OnInit, OnDestroy {
     // Cards novos (lotes seguintes) passam a ser observados; observar de novo o mesmo elemento é inofensivo.
     effect(() => {
       for (const card of this.cards()) this.observador.observe(card.nativeElement);
+      for (const anuncio of this.anuncios()) this.observador.observe(anuncio.nativeElement);
     });
   }
 
@@ -191,6 +200,14 @@ export class FeedPage implements OnInit, OnDestroy {
     void this.carregarEstado(post);
 
     if (indice >= this.posts().length - CARREGAR_QUANDO_FALTAREM) void this.carregarMais();
+  }
+
+  /** Anúncio na tela: encerra a música que estava tocando (a próxima volta a tocar ao rolar). */
+  private mostrarAnuncio(): void {
+    if (this.idAtivo === null) return;
+    this.encerrarAtual();
+    this.idAtivo = null;
+    this.audioRef().nativeElement.pause();
   }
 
   private tocar(post: Post): void {
