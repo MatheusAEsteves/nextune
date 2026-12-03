@@ -19,6 +19,7 @@ Plataforma web de **descoberta e divulgação de artistas independentes**, no fo
 - [Arquivos enviados (upload)](#arquivos-enviados-upload)
 - [Backend por dentro](#backend-por-dentro)
 - [Frontend por dentro](#frontend-por-dentro)
+- [Dados de demonstração](#dados-de-demonstração)
 - [Testes](#testes)
 - [Solução de problemas](#solução-de-problemas)
 - [Fluxo de trabalho com Git](#fluxo-de-trabalho-com-git)
@@ -35,18 +36,21 @@ Existe **uma única conta** por pessoa: qualquer usuário pode ativar o perfil d
 ## Funcionalidades
 
 **Ouvinte**
-- Cadastro, login e edição de perfil (nome, bio e foto).
+- Cadastro, login e edição de perfil (nome, bio, foto e **capa de fundo**).
 - Onboarding: escolha dos gêneros que curte (pode ser editado depois).
 - Feed infinito com áudio tocando automaticamente, em quatro abas: **Para você**, **Em alta**, **Inscrições** e **Recentes**.
 - Curtir (inclusive com duplo clique no card), salvar, comentar e abrir a música completa.
 - Seguir artistas e ver o perfil público deles.
 - Listas de **músicas curtidas** e **salvas**.
 - Denunciar músicas e artistas.
+- **Amigos** (artistas ou não): buscar pessoas, enviar e aceitar pedidos, ver as músicas que os amigos curtiram e o selo **"Ana curtiu"** nas músicas do feed.
+- Número de curtidas e de **comentários** em cada música.
 
 **Artista**
 - Ativar o perfil de artista (nome artístico e links do Instagram, Spotify e YouTube).
 - Publicar músicas: áudio (trecho), capa, link da música completa e de 1 a 5 gêneros.
 - Editar e excluir as próprias músicas e acompanhá-las no estúdio.
+- **Nextune Premium** (R$ 4,99/mês, **só demonstração: nada é cobrado**): selo de verificado ao lado do nome, mais peso na recomendação e **estatísticas detalhadas** (visualizações, tempo médio ouvido, curtidas, pulos, visitas ao perfil vindas das músicas, cliques no Spotify, YouTube, Instagram e música completa, números por música e gráfico dos últimos 14 dias). A cada 10 músicas o feed mostra um anúncio do Premium para quem ainda não é.
 
 **Administrador**
 - Listar denúncias por status e marcá-las como pendente, analisada ou resolvida.
@@ -58,8 +62,8 @@ Existe **uma única conta** por pessoa: qualquer usuário pode ativar o perfil d
 
 Cada requisição devolve um lote de músicas **que o usuário ainda não viu** e que **não são dele**:
 
-1. Primeiro vêm músicas dos gêneros com maior pontuação para aquele usuário.
-2. Se não houver o bastante (usuário novo, por exemplo), o lote é completado com músicas aleatórias, dando chance a artistas novos.
+1. Primeiro vêm músicas dos gêneros com maior pontuação para aquele usuário (músicas de artistas **Premium** valem 1,5x nessa ordem).
+2. Se não houver o bastante (usuário novo, por exemplo), o lote é completado com músicas aleatórias, dando chance a artistas novos (artistas Premium têm mais chance no sorteio).
 
 A pontuação por gênero (tabela `preferencia_usuario`) muda conforme o que o usuário faz:
 
@@ -117,6 +121,7 @@ nextune-development/
 │   ├── angular.json
 │   ├── package.json
 │   └── src/
+├── seed/               Dados de demonstração (script, áudios, capas e fotos)
 ├── .gitignore
 └── README.md
 ```
@@ -178,6 +183,8 @@ A aplicação abre em **http://localhost:4200**. A URL da API fica em `frontend/
 
 ### 4. Primeiro uso
 
+> Atalho: rode os [dados de demonstração](#dados-de-demonstração) e entre com uma das contas de teste.
+
 1. Acesse `http://localhost:4200` e crie uma conta.
 2. Escolha pelo menos 3 gêneros.
 3. Para ter músicas no feed, em uma conta vá em **Quero ser artista**, ative o perfil e publique músicas em **Publicar música**.
@@ -197,7 +204,8 @@ O projeto usa **HTTP Basic** com e-mail e senha, validados pelo `CustomUserDetai
 
 - **Não existe endpoint de login.** Em toda requisição o front envia `Authorization: Basic base64(email:senha)` e o header `X-Requested-With: XMLHttpRequest` (evita o popup nativo de login do navegador em um 401).
 - Para validar as credenciais, o front chama `GET /usuarios/me`: **200** = correto, **401** = e-mail ou senha errados.
-- No front, as credenciais ficam **somente em memória** (nunca em `localStorage`), então recarregar a página (F5) desloga o usuário.
+- No front, a credencial fica no **`sessionStorage` da aba**: recarregar a página (F5) não desloga, mas fechar a aba ou clicar em **Sair** sim. Ao abrir o app ela é validada de novo com `GET /usuarios/me`.
+- **Senha errada várias vezes:** 5 erros seguidos para o mesmo e-mail em até 1 minuto travam aquele e-mail por **30 segundos** (`429`, com contagem regressiva no botão de entrar). Acertar a senha zera a contagem.
 - **Rotas públicas:** `POST /usuarios` (cadastro), `GET /generos`, `GET /uploads/**` (o `<audio>` e o `<img>` não enviam headers) e o `OPTIONS` do CORS. Todas as demais exigem login, e `/admin/**` exige a role `ADMIN`.
 - CSRF desligado, porque a API não usa sessão nem cookies.
 - A **role** (`USER` ou `ADMIN`) define permissões de acesso e é sempre definida pelo servidor: o cliente nunca a escolhe. Quem é artista é regra de negócio (existe registro em `artista`).
@@ -210,7 +218,7 @@ O contrato completo (rotas, corpos, validações e o fluxo recomendado) está em
 
 | Área | Principais rotas |
 |---|---|
-| Usuário | `POST /usuarios`, `GET/PUT /usuarios/me`, `POST /usuarios/me/foto`, `GET /usuarios/{id}`, `GET /usuarios/me/seguindo` |
+| Usuário | `POST /usuarios`, `GET/PUT /usuarios/me`, `POST /usuarios/me/foto`, `POST/DELETE /usuarios/me/capa`, `GET /usuarios/{id}`, `GET /usuarios/me/seguindo` |
 | Artista | `POST /artistas/ativar`, `GET/PUT /artistas/me`, `GET /artistas/{id}`, `GET /artistas/{id}/posts`, `GET /artistas/me/posts` |
 | Seguidores | `PUT/DELETE /artistas/{id}/seguir`, `GET /artistas/{id}/seguidores` |
 | Gêneros e preferências | `GET /generos`, `GET/PUT /preferencias/me` |
@@ -218,6 +226,8 @@ O contrato completo (rotas, corpos, validações e o fluxo recomendado) está em
 | Feed e interações | `GET /feed` (com `aba` opcional), `POST /interacoes`, `GET /interacoes/curtidas`, `GET /interacoes/salvos` |
 | Comentários | `POST/GET /posts/{id}/comentarios`, `DELETE /comentarios/{id}` |
 | Denúncias | `POST /denuncias`, `GET /admin/denuncias`, `PATCH /admin/denuncias/{id}/status` |
+| Amigos | `GET /amigos`, `GET /amigos/pedidos`, `GET /amigos/enviados`, `GET /amigos/buscar?q=`, `GET/PUT/DELETE /amigos/{usuarioId}`, `GET /amigos/{usuarioId}/curtidas`, `GET /amigos/curtiram?posts=` |
+| Premium e estatísticas | `POST/DELETE /artistas/me/premium`, `GET /artistas/me/estatisticas`, `POST /eventos` (cliques) |
 
 **Convenções**
 
@@ -252,6 +262,9 @@ O schema é versionado com **Flyway** em `backend/src/main/resources/db/migratio
 | `V5` | Denúncias: `denuncia` |
 | `V6` | 20 gêneros iniciais |
 | `V7` | Datas passam a guardar hora (ordenação das listas) |
+| `V8` | Capa de fundo do perfil (`usuario.capa_perfil`) |
+| `V9` | Amizades: `amizade` (pedido pendente ou aceito) |
+| `V10` | Premium do artista (`artista.premium`) e `evento` (cliques para as estatísticas) |
 
 ```
 usuario ──1:1── artista ──1:N── post ──N:M── genero
@@ -260,6 +273,8 @@ usuario ──1:1── artista ──1:N── post ──N:M── genero
    ├── preferencia_usuario ───────┤   curtido, salvo, pulou, segundos_ouvidos
    ├── comentario ────────────────┤
    ├── seguidor (usuario, artista)
+   ├── amizade (solicitante, destinatario)
+   ├── evento (cliques: perfil, música completa, Spotify, YouTube, Instagram)
    └── denuncia (post ou artista)
 ```
 
@@ -272,15 +287,15 @@ Decisões de modelagem:
 
 Regras para migrations:
 
-- **Nunca edite uma migration já aplicada** em outro ambiente: crie uma nova (`V8__...`).
+- **Nunca edite uma migration já aplicada** em outro ambiente: crie uma nova (`V11__...`).
 - Em um banco local descartável, dá para recriar o banco do zero se precisar corrigir uma migration ainda não compartilhada.
 
 ## Arquivos enviados (upload)
 
-- Os arquivos ficam em disco, na pasta `UPLOAD_DIR` (padrão `./uploads`), separados por tipo: `audio/`, `capa/` e `perfil/`.
+- Os arquivos ficam em disco, na pasta `UPLOAD_DIR` (padrão `./uploads`), separados por tipo: `audio/`, `capa/`, `perfil/` e `capas-perfil/`.
 - O servidor gera um **UUID** como nome e mantém só a extensão; o nome original é descartado.
 - No banco fica só o caminho público (`/uploads/audio/<uuid>.mp3`). O front monta a URL completa com `apiUrl + caminho`.
-- Se a criação do post falha, os arquivos gravados são apagados; trocar a capa ou a foto apaga a antiga e excluir o post apaga áudio e capa.
+- Se a criação do post falha, os arquivos gravados são apagados; trocar a capa, a foto ou a capa de fundo apaga a antiga e excluir o post apaga áudio e capa.
 - A validação confere **extensão e tamanho** (não o conteúdo real do arquivo). Acima do limite, a API responde 413.
 - `uploads/` deve ficar no `.gitignore`. Em produção, use um volume persistente ou um armazenamento em nuvem (S3, R2), já que o disco de um container pode ser descartado.
 
@@ -299,6 +314,8 @@ backend/src/main/java/com/nextune/
 ├── comentario/    Comentários em posts
 ├── seguidor/      Seguir e deixar de seguir artistas
 ├── denuncia/      Denúncias e moderação (admin)
+├── amizade/       Pedidos de amizade, amigos e "Fulano curtiu"
+├── estatistica/   Cliques (eventos) e estatísticas do artista Premium
 ├── security/      SecurityConfig e CustomUserDetailService
 └── common/
     ├── config/      CORS e publicação da pasta /uploads
@@ -335,7 +352,7 @@ frontend/src/
     │   ├── interceptors/  Coloca Authorization e X-Requested-With; trata 401
     │   ├── guards/        authGuard, visitanteGuard, preferenciasGuard e adminGuard
     │   └── util/          Erros da API, lista paginada e validações
-    ├── shared/components/ Ícones, avatar, lista de faixas, seletor de gêneros,
+    ├── shared/components/ Ícones, logo, selo Premium, avatar, lista de faixas, seletor de gêneros,
     │                      painel de comentários e janela de denúncia
     └── features/
         ├── auth/          Login e cadastro
@@ -346,7 +363,11 @@ frontend/src/
         ├── post/          Página da música (player, comentários, editar, excluir)
         ├── post-editar/   Edição de uma música publicada
         ├── artista/       Perfil público do artista
-        ├── perfil/        Meu perfil (nome, bio, foto, artistas que sigo)
+        ├── perfil/        Meu perfil (nome, bio, foto, capa de fundo, artistas que sigo)
+        ├── amigos/        Buscar pessoas, pedidos de amizade e amigos
+        ├── usuario/       Perfil de outra pessoa (amizade e músicas que ela curtiu)
+        ├── premium/       Plano Premium para artistas (demonstração)
+        ├── estatisticas/  Estatísticas detalhadas do artista Premium
         ├── estudio/       Ativar perfil de artista, editá-lo e ver minhas músicas
         ├── publicar/      Upload de nova música
         └── admin/         Moderação de denúncias
@@ -363,6 +384,9 @@ frontend/src/
 | `/post/:id`, `/post/:id/editar` | Música (player e comentários) e edição | Logado (edição só do dono) |
 | `/artista/:id` | Perfil público do artista | Logado |
 | `/perfil` | Meu perfil | Logado |
+| `/amigos`, `/usuario/:id` | Amigos e perfil de outra pessoa | Logado |
+| `/premium` | Plano Premium (assinar ou cancelar) | Logado |
+| `/estudio/estatisticas` | Estatísticas detalhadas | Artista Premium |
 | `/estudio`, `/publicar` | Virar artista, editar o perfil de artista e publicar | Logado |
 | `/admin/denuncias` | Moderação | Admin |
 
@@ -372,14 +396,41 @@ frontend/src/
 - O card visível toca o áudio automaticamente; a próxima faixa é pré-carregada.
 - Ao sair de um card, o front envia `POST /interacoes` com os segundos ouvidos e `pulou` (se o usuário não curtiu, não salvou e ouviu menos de 80%).
 - Quando restam 3 cards, um novo lote é buscado, enviando os ids já carregados em `excluir`.
-- Os botões ao lado do card curtem, comentam (gaveta lateral), salvam, abrem a música completa, controlam o som e denunciam. O duplo clique no card curte.
+- Os botões ao lado do card curtem, comentam (gaveta lateral), salvam, abrem a música completa, controlam o som e denunciam. O duplo clique no card curte. Embaixo de curtir e comentar aparecem os totais.
+- Se algum amigo curtiu a música, o card mostra **"Ana curtiu"** (ou "Ana e mais 2 amigos curtiram").
+- A cada 10 músicas aparece um **anúncio do Premium** (menos para quem já é Premium). Na primeira vez ele segura a rolagem por 4 segundos e a música pausa.
 - Nas listas de faixas (perfil do artista, curtidas, salvos), o número da faixa vira um botão de play ao passar o mouse, e o clique toca o trecho na hora, um áudio por vez.
+- Ir ao perfil do artista a partir do card, abrir a música completa e clicar nos links do artista contam como cliques nas estatísticas.
 - **Atalhos:** `↑` `↓` navegam, `espaço` toca ou pausa, `L` curte, `S` salva, `C` abre os comentários, `M` muda o som e `Esc` fecha a gaveta.
 
 ### Observações sobre o front
 
 - A API não devolve a `role` no perfil. O front descobre se o usuário é **admin** tentando abrir `GET /admin/denuncias` ao entrar (200 = admin). O backend continua sendo quem protege essas rotas.
 - Abrir a página de uma música registra a música como vista (um `POST /interacoes` só com o `postId`), e é assim que ela mostra se você já curtiu ou salvou.
+
+## Dados de demonstração
+
+Com o banco e o backend rodando:
+
+```bash
+node seed/seed.mjs
+```
+
+O script usa a própria API (precisa de Node 18+, sem instalar nada) e pode ser rodado mais de uma vez. Ele cria:
+
+- **14 artistas e 50 músicas de verdade:** trechos de 30s de faixas do Kevin MacLeod (incompetech.com), licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), com crédito na descrição. Cada música tem capa, e as contas têm foto e capa de perfil.
+- **Ouvintes:** 9 com perfil completo e 40 extras, que curtem, salvam, pulam, seguem, comentam e clicam conforme o gosto.
+- **Amizades, 4 artistas Premium com estatísticas e 3 denúncias pendentes.**
+
+Contas de teste (senha `12345678`):
+
+| Conta | Para ver |
+|---|---|
+| `ana@nextune.com` | Ouvinte com amigos, curtidas e salvos |
+| `luna@nextune.com` | Artista **Premium** com estatísticas |
+| `kaio@nextune.com` | Artista sem Premium (para testar a assinatura) |
+
+Opcional: `docker exec -i nextune-mysql mysql -uroot nextune < seed/historico.sql` espalha as datas pelos últimos 30 dias para o gráfico das estatísticas. Detalhes em [`seed/README.md`](seed/README.md).
 
 ## Testes
 
@@ -402,14 +453,14 @@ Hoje existem só os testes gerados pelos projetos (o teste de contexto do Spring
 | Navegador abre uma janela nativa de login | Faltou o header `X-Requested-With: XMLHttpRequest` na requisição |
 | O áudio não toca sozinho | Alguns navegadores bloqueiam o autoplay: o card mostra o ícone de play e um clique resolve |
 | Erro 413 ao publicar | Áudio acima de 20 MB ou imagem acima de 5 MB |
-| Dá F5 e volta para o login | Esperado: as credenciais ficam só em memória |
+| Botão de entrar mostra "Tente de novo em 30s" | 5 senhas erradas seguidas para esse e-mail: espere os 30 segundos |
 | Imagem ou áudio não carregam | Abra `http://localhost:8080/uploads/...` direto no navegador para saber se o problema é o arquivo ou a tela |
 
 ## Fluxo de trabalho com Git
 
 - `main`: versão estável; recebe mudanças por Pull Request.
-- `developmente`: integração do que está em andamento.
-- `feature/<nome>`: uma branch por tarefa, com Pull Request para a `develop`.
+- `development`: integração do que está em andamento.
+- `feat/<nome>` (ou `fix/`, `docs/`): uma branch por tarefa, criada a partir da `development`, com Pull Request para a `development`.
 
 Mensagens de commit seguem o formato `tipo: descrição` (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`).
 
@@ -422,3 +473,5 @@ Não versionamos `target/`, `node_modules/`, `uploads/` nem arquivos com senhas.
 - HTTP Basic envia a senha em toda requisição, então exige HTTPS fora do ambiente local.
 - O upload confere extensão e tamanho, mas não o conteúdo real do arquivo.
 - Arquivos ficam no disco local do servidor.
+- O Premium é só demonstrativo: não há pagamento nem expiração da assinatura.
+- A credencial fica no `sessionStorage` da aba, então um script malicioso rodando na página conseguiria lê-la.
