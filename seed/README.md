@@ -13,10 +13,22 @@ node seed/seed.mjs
 Precisa de Node 18 ou mais novo e não instala nada. Pode rodar mais de uma vez: o que já existe é pulado.
 Para outro endereço: `node seed/seed.mjs http://meu-servidor:8080`.
 
+### Histórico para o gráfico (opcional)
+
+Pela API tudo nasce com a data de hoje, então o gráfico "Visualizações nos últimos 14 dias" das estatísticas
+fica com uma barra só. Para espalhar as visualizações e os cliques recém-criados pelos últimos 30 dias:
+
+```bash
+docker exec -i nextune-mysql mysql -uroot nextune < seed/historico.sql
+```
+
+Só altera o que foi criado nas últimas 24 horas.
+
 ## O que entra
 
 - **14 artistas** com 50 músicas, de clássica, rock, metal, blues, jazz, R&B, eletrônica, pop, lo-fi e funk. Cada uma tem capa e trecho de 30s.
 - **9 ouvintes** com gêneros favoritos, bio e foto, que curtem, salvam, pulam, seguem e comentam de acordo com o gosto.
+- **40 ouvintes extras** (nomes gerados) que veem, ouvem, curtem, pulam, seguem e clicam, para dar volume às estatísticas.
 - **Amizades** entre os ouvintes (e 2 pedidos pendentes), para o selo "Fulano curtiu" no feed.
 - **4 artistas Premium** (Luna Rocha, Orquestra Aurora, Sala de Estar e Pixel Nave) e cliques de exemplo para as estatísticas.
 - **3 denúncias pendentes** para a tela de administração.

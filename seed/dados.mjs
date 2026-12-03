@@ -193,6 +193,27 @@ export const OUVINTES = [
 ];
 
 /**
+ * Mais 40 ouvintes gerados (nome + sobrenome), só para dar volume às estatísticas dos artistas:
+ * eles veem, ouvem, curtem, pulam, seguem e clicam de acordo com 2 ou 3 gêneros favoritos.
+ */
+const NOMES = ['Lucas', 'Mariana', 'Pedro', 'Beatriz', 'Rafael', 'Larissa', 'Thiago', 'Camila', 'Gustavo', 'Isabela',
+  'Matheus', 'Fernanda', 'Leonardo', 'Amanda', 'Vinícius', 'Letícia', 'Rodrigo', 'Natália', 'André', 'Bianca'];
+const SOBRENOMES = ['Silva', 'Santos', 'Oliveira', 'Pereira'];
+const GENEROS_OUVINTES = ['Pop', 'Rock', 'Jazz', 'Eletrônica', 'Lo-fi', 'Funk', 'Indie', 'Blues', 'Clássica', 'R&B', 'Metal', 'Hip Hop', 'MPB'];
+const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+export const OUVINTES_EXTRAS = NOMES.flatMap((nome, i) =>
+  [SOBRENOMES[i % 4], SOBRENOMES[(i + 1) % 4]].map((sobrenome, j) => {
+    const k = i * 2 + j;
+    const generos = [GENEROS_OUVINTES[k % 13], GENEROS_OUVINTES[(k * 5 + 3) % 13], GENEROS_OUVINTES[(k * 7 + 1) % 13]];
+    return {
+      email: `${semAcento(nome)}.${semAcento(sobrenome)}@nextune.com`,
+      nome: `${nome} ${sobrenome}`,
+      generos: [...new Set(generos)].slice(0, 2 + (k % 2)),
+    };
+  }),
+);
+
+/**
  * Amizades [quem pede, quem recebe, aceita?]. As não aceitas ficam como pedido pendente.
  * Amigos veem as curtidas uns dos outros e o selo "Fulano curtiu" no feed.
  */

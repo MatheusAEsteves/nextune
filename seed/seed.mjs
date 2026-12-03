@@ -9,7 +9,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AMIZADES, ARTISTAS, COMENTARIOS, CREDITO, DENUNCIAS, OUVINTES, SENHA } from './dados.mjs';
+import { AMIZADES, ARTISTAS, COMENTARIOS, CREDITO, DENUNCIAS, OUVINTES, OUVINTES_EXTRAS, SENHA } from './dados.mjs';
 
 const API = process.argv[2] ?? 'http://localhost:8080';
 const PASTA = dirname(fileURLToPath(import.meta.url));
@@ -21,6 +21,13 @@ function sorte() {
   return semente / 4294967296;
 }
 const escolher = (lista) => lista[Math.floor(sorte() * lista.length)];
+
+// sorteio separado para os ouvintes extras: assim acrescentá-los não muda o sorteio dos demais
+let sementeExtra = 77;
+function sorteExtra() {
+  sementeExtra = (sementeExtra * 1664525 + 1013904223) % 4294967296;
+  return sementeExtra / 4294967296;
+}
 
 function cabecalhos(email, senha = SENHA) {
   return {
@@ -63,7 +70,10 @@ const idGenero = Object.fromEntries(generosResp.dados.map((g) => [g.nome, g.id])
 // ---------------------------------------------------------------- 1. Contas, gêneros favoritos, bio, foto e capa
 async function prepararConta({ email, nome, bio, generos }) {
   const criado = await chamar('POST', '/usuarios', { json: { nome, email, senha: SENHA } });
-  if (criado.status === 201 || criado.status === 200) contagem.usuarios++;
+  if (criado.status === 201 || criado.status === 200) {
+    contagem.usuarios++;
+    contasNovas.add(email);
+  }
 
   const eu = await chamar('GET', '/usuarios/me', { email });
   if (!eu.ok) {
@@ -94,7 +104,8 @@ async function prepararConta({ email, nome, bio, generos }) {
 
 console.log('1/8 Contas...');
 const contasOk = new Set();
-for (const pessoa of [...ARTISTAS, ...OUVINTES]) {
+const contasNovas = new Set(); // criadas nesta execução (cliques só para elas, para não duplicar)
+for (const pessoa of [...ARTISTAS, ...OUVINTES, ...OUVINTES_EXTRAS]) {
   if (await prepararConta(pessoa)) contasOk.add(pessoa.email);
 }
 
@@ -237,25 +248,47 @@ for (const [de, para, aceita] of AMIZADES) {
   }
 }
 
-// ---------------------------------------------------------------- 8. Cliques (estatísticas do Premium)
-// Cliques não são "estado" como curtir: rodar de novo duplicaria. Por isso só registra se ainda não houver nenhum.
-console.log('8/8 Cliques para as estatísticas...');
-const premium = ARTISTAS.find((a) => a.premium && contasOk.has(a.email));
-const stats = premium ? await chamar('GET', '/artistas/me/estatisticas', { email: premium.email }) : null;
-if (!stats?.ok) {
-  console.log('  (backend sem estatísticas ainda, pulando)');
-} else if (stats.dados.totais.visitasAoPerfil + stats.dados.totais.cliquesSpotify > 0) {
-  console.log('  (já existem cliques, pulando)');
+// ---------------------------------------------------------------- 8. Ouvintes extras e cliques (estatísticas)
+// Os 40 ouvintes extras veem, ouvem, curtem, pulam e seguem (sorteio próprio). Cliques não são "estado" como
+// curtir (rodar de novo duplicaria), por isso só quem foi criado nesta execução clica.
+console.log('8/8 Ouvintes extras e cliques...');
+const extras = OUVINTES_EXTRAS.filter((o) => contasOk.has(o.email));
+for (const pessoa of extras) {
+  for (const post of posts) {
+    const combina = post.generos.some((g) => pessoa.generos.includes(g));
+    if (sorteExtra() > (combina ? 0.85 : 0.3)) continue; // não chegou a ver essa música
+    const curtido = sorteExtra() < (combina ? 0.55 : 0.1);
+    const salvo = curtido && sorteExtra() < 0.35;
+    const pulou = !curtido && sorteExtra() < 0.45;
+    const segundos = pulou ? 2 + Math.floor(sorteExtra() * 6) : 10 + Math.floor(sorteExtra() * 21);
+    const r = await chamar('POST', '/interacoes', { email: pessoa.email, json: { postId: post.id, curtido, salvo, pulou, segundosOuvidos: segundos } });
+    if (r.ok) {
+      if (curtido) contagem.curtidas++;
+      if (salvo) contagem.salvos++;
+    }
+  }
+  for (const a of ARTISTAS) {
+    const artistaId = artistaIdPorEmail[a.email];
+    if (artistaId && a.generos.some((g) => pessoa.generos.includes(g)) && sorteExtra() < 0.45) {
+      const r = await chamar('PUT', `/artistas/${artistaId}/seguir`, { email: pessoa.email });
+      if (r.ok) contagem.seguindo++;
+    }
+  }
+}
+
+const estatisticasNoAr = (await chamar('POST', '/eventos', { email: [...contasOk][0], json: {} })).status !== 404;
+if (!estatisticasNoAr) {
+  console.log('  (backend sem estatísticas ainda, cliques pulados)');
 } else {
-  for (const pessoa of ouvintes) {
+  for (const pessoa of [...ouvintes, ...extras]) {
+    if (!contasNovas.has(pessoa.email)) continue;
     for (const post of posts) {
-      const combina = post.generos.some((g) => pessoa.generos.includes(g));
-      if (!combina) continue;
-      if (sorte() < 0.3) {
+      if (!post.generos.some((g) => pessoa.generos.includes(g))) continue;
+      if (sorteExtra() < 0.3) {
         const r = await chamar('POST', '/eventos', { email: pessoa.email, json: { tipo: 'PERFIL', postId: post.id } });
         if (r.ok) contagem.cliques++;
       }
-      if (sorte() < 0.15) {
+      if (sorteExtra() < 0.15) {
         const r = await chamar('POST', '/eventos', { email: pessoa.email, json: { tipo: 'MUSICA_COMPLETA', postId: post.id } });
         if (r.ok) contagem.cliques++;
       }
@@ -264,7 +297,7 @@ if (!stats?.ok) {
       const artistaId = artistaIdPorEmail[a.email];
       if (!artistaId || !a.generos.some((g) => pessoa.generos.includes(g))) continue;
       for (const [tipo, campo] of [['SPOTIFY', 'spotifyUrl'], ['YOUTUBE', 'youtubeUrl'], ['INSTAGRAM', 'instagramUrl']]) {
-        if (a.links[campo] && sorte() < 0.35) {
+        if (a.links[campo] && sorteExtra() < 0.35) {
           const r = await chamar('POST', '/eventos', { email: pessoa.email, json: { tipo, artistaId } });
           if (r.ok) contagem.cliques++;
         }
@@ -275,4 +308,5 @@ if (!stats?.ok) {
 
 console.log('\nPronto!', contagem);
 console.log('(curtidas, salvos e seguindo são reaplicados a cada execução, sem duplicar)');
-console.log(`Contas de exemplo (senha ${SENHA}): ${OUVINTES[0].email} (ouvinte), ${ARTISTAS[0].email} (artista)`);
+console.log(`Contas de exemplo (senha ${SENHA}): ${OUVINTES[0].email} (ouvinte), ${ARTISTAS[0].email} (artista Premium)`);
+console.log('Para espalhar as datas pelos últimos 30 dias (gráfico das estatísticas), veja seed/README.md.');
